@@ -13,7 +13,8 @@ Party game di disegno a coppie che si gioca dal browser, su telefono o computer,
    Se indovina prende il doblone della casella (100, 200 o 500), altrimenti torna dove era.
 6. Le stelline fanno rubare un doblone a una squadra a scelta. Le carte Sorpresa fanno disegnare tutti:
    la prima coppia che indovina si sposta fino a 8 caselle avanti o indietro.
-7. Chi arriva al traguardo si ferma; quando ci sono tutte le coppie vince chi ha più punti.
+7. Chi arriva al traguardo fa una carta Random da 250 dobloni: se la indovina li incassa, se no supera
+   il traguardo lo stesso senza incassare. Quando ci sono tutte le coppie vince chi ha più punti.
 
 Si può anche giocare su un solo telefono passato di mano.
 
