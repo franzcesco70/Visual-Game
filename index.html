@@ -226,7 +226,8 @@ function award(g,ti,pos){
   const b=sq(g,pos);if(b.t=='pts'){g.T[ti].t[IX[b.v]]++;g.sp.push(pos);return'pts'}
   if(b.t=='bonus'&&victims(g,ti).length)return'bonus';return'none';
 }
-const back=g=>{const T=g.T[g.tn];if(g.cd&&typeof g.cd.from=='number')T.pos=g.cd.from};
+const ct=g=>g.cd&&g.cd.tm!=null?g.cd.tm:g.tn;
+const back=g=>{const T=g.T[g.tn];if(g.cd&&g.cd.tm==null&&typeof g.cd.from=='number')T.pos=g.cd.from};
 function apply(g,a,w){
   const mine=ti=>w.local||w.host||w.ti===ti;
   const T=g.T[g.tn];
@@ -237,8 +238,8 @@ function apply(g,a,w){
     g.cd={id:++g.cid,k:a.k,pk,s:s?1:0,fin:fin?1:0,w:drawWord(g,pk),un:0,from};g.ph='card';g.sw=s?1:0;
     log(g,fin?`${T.n} arriva al traguardo: carta Random da 250!`:`${T.n} avanza di ${a.k}: ${s?'carta Sorpresa!':CATS[a.k]}`);return true}
   case'rev':{if(g.ph!='card'||g.cd.un)return false;g.cd.un=Date.now()+TIME;return true}
-  case'res':{if(g.ph!='card'||g.cd.s||!mine(g.tn))return false;
-    if(g.cd.fin){T.f=1;if(a.ok){T.t[3]=(T.t[3]||0)+1;log(g,`${T.n} indovina «${g.cd.w}» e incassa 250 al traguardo!`)}else log(g,`${T.n} non indovina «${g.cd.w}»: supera il traguardo senza incassare`);nextTurn(g);return true}
+  case'res':{if(g.ph!='card'||g.cd.s||!mine(ct(g)))return false;
+    if(g.cd.fin){const T=g.T[ct(g)];T.f=1;if(a.ok){T.t[3]=(T.t[3]||0)+1;log(g,`${T.n} indovina «${g.cd.w}» e incassa 250 al traguardo!`)}else log(g,`${T.n} non indovina «${g.cd.w}»: supera il traguardo senza incassare`);nextTurn(g);return true}
     if(a.ok){const r=award(g,g.tn,T.pos);
       if(r=='bonus'){log(g,`${T.n} indovina «${g.cd.w}» e prende la stellina!`);g.th=g.tn;g.ph='steal';g.cd=null;return true}
       log(g,r=='end'?`${T.n} indovina e arriva al traguardo!`:r=='pts'?`${T.n} indovina «${g.cd.w}»: doblone da ${board[T.pos].v}`:`${T.n} indovina «${g.cd.w}»`)}
@@ -249,6 +250,7 @@ function apply(g,a,w){
   case'none':{if(g.ph!='card'||!g.cd.s||!mine(g.tn))return false;log(g,`Nessuno indovina «${g.cd.w}»`);nextTurn(g);return true}
   case'free':{if(g.ph!='free'||!mine(g.fr)||!Number.isInteger(a.m)||!a.m||Math.abs(a.m)>8)return false;
     const F=g.T[g.fr];F.pos=Math.max(0,Math.min(N-1,F.pos+a.m));
+    if(F.pos==N-1){g.cd={id:++g.cid,k:0,pk:6,s:0,fin:1,tm:g.fr,w:drawWord(g,6),un:0};g.ph='card';g.sw=1;log(g,`${F.n} arriva al traguardo: carta Random da 250!`);return true}
     const r=award(g,g.fr,F.pos);
     log(g,`${F.n} si sposta di ${a.m>0?'+':''}${a.m}${r=='pts'?' e prende un doblone da '+board[F.pos].v:r=='bonus'?' e prende la stellina':r=='end'?' e arriva al traguardo!':''}`);
     if(r=='bonus'){g.th=g.fr;g.ph='steal';return true}
@@ -438,9 +440,9 @@ function vSide(g,w){
     const can=mine(g.tn);
     a=`<h2><span class="pair">${pawn(T.k,30)}</span> Tocca a ${esc(T.n)}</h2><p class="muted">${roles(T)}. ${can?'Di quanto avanzate?':'Stanno scegliendo quanti passi fare.'}</p><div class="opts">${[3,4,5,6].map(k=>{const to=Math.min(T.pos+k,N-1),b=sq(g,to);return `<button class="opt" data-act="go" data-v="${k}" ${can?'':'disabled'}><span class="n">${k} passi</span><span class="cat">${CATS[k]}</span><span class="${tagCls(b)}">${tagTxt(b)}</span></button>`}).join('')}</div>`;
   }else if(g.ph=='card'){
-    const c=g.cd,l=left(c);
+    const c=g.cd,l=left(c),T=g.T[ct(g)];
     a=c.s?`<h2>Sorpresa! Disegnano tutti</h2><p class="muted">${CATS[c.pk]}</p>`:`<h2><span class="pair">${pawn(T.k,30)}</span> ${esc(T.n)} disegna</h2><p class="muted">${roles(T)} · ${CATS[c.pk]}</p>`;
-    const hide=w.local||roleOf(g,w.ti)=='guess'&&(c.s?!g.T[w.ti].f:w.ti===g.tn);
+    const hide=w.local||roleOf(g,w.ti)=='guess'&&(c.s?!g.T[w.ti].f:w.ti===ct(g));
     a+=hide?(c.un?vTimer(c):''):c.un?`<div class="theme"><span class="kick">Il tema è</span><b>${esc(c.w)}</b></div>${vTimer(c)}`:`<div class="theme wait"><span class="kick">Il tema apparirà quando chi disegna lo guarda</span></div>`;
   }else if(g.ph=='free'){
     const F=g.T[g.fr],can=mine(g.fr);
@@ -460,17 +462,17 @@ function vSide(g,w){
 function vWord(c,txt){const s=shown[c.id];return `<button class="word${s?' show':''}" data-act="peek">${s?`<span>${esc(c.w)}</span><small>Tocca per nascondere</small>`:`<span>Tocca per vedere il tema</span><small>${txt}</small>`}</button>`}
 /* the card overlay: only the people who draw or guess get one; everyone else keeps the map */
 function vCard(g,w){
-  const c=g.cd,T=g.T[g.tn],b=sq(g,T.pos);
+  const c=g.cd,T=g.T[ct(g)],b=sq(g,T.pos);
   const prize=b.t=='pts'?'doblone da '+b.v:b.t=='bonus'?'stellina':b.t=='end'?'250 al traguardo':'niente, già presa';
   if(w.local){
     if(c.s){const act=g.T.map((t,j)=>({t,j})).filter(o=>!o.t.f);
       return `<div class="card sur" role="dialog" aria-label="Carta Sorpresa"><div class="cband"><span>Sorpresa!</span><span>Disegnano tutti</span></div><p class="kick">${CATS[c.pk]}</p><h3>Sfida per tutti</h3><ul class="drw">${act.map(o=>`<li><span class="pair">${pawn(o.t.k,22)}</span><span><b>${esc(o.t.n)}</b>: disegna ${av(o.t.p[o.t.d].a,18)}<b>${esc(o.t.p[o.t.d].n)}</b></span></li>`).join('')}</ul>${vWord(c,'Solo chi disegna, uno alla volta')}${vTimer(c)}<p class="kick" style="margin-bottom:8px">Chi ha indovinato per prima?</p><div class="who">${act.map(o=>`<button class="btn aqua" data-act="win" data-v="${o.j}">${esc(o.t.n)}</button>`).join('')}</div><button class="btn white wide" data-act="none">Nessuno</button></div>`}
-    return `<div class="card k${c.pk}" role="dialog" aria-label="Carta da disegnare"><div class="cband"><span>${c.k} passi · ${CATS[c.pk]}</span><span>${prize}</span></div><p class="muted">${esc(T.n)}: disegna ${av(T.p[T.d].a,20)}<b>${esc(T.p[T.d].n)}</b>, indovina ${av(T.p[1-T.d].a,20)}<b>${esc(T.p[1-T.d].n)}</b></p>${vWord(c,'Solo '+esc(T.p[T.d].n)+' deve guardare · il timer parte subito')}${vTimer(c)}<div class="res"><button class="btn green" data-act="yes">Indovinato!</button><button class="btn white" data-act="no">Non indovinato</button></div></div>`;
+    return `<div class="card k${c.pk}" role="dialog" aria-label="Carta da disegnare"><div class="cband"><span>${c.fin?'Traguardo':c.k+' passi'} · ${CATS[c.pk]}</span><span>${prize}</span></div><p class="muted">${esc(T.n)}: disegna ${av(T.p[T.d].a,20)}<b>${esc(T.p[T.d].n)}</b>, indovina ${av(T.p[1-T.d].a,20)}<b>${esc(T.p[1-T.d].n)}</b></p>${vWord(c,'Solo '+esc(T.p[T.d].n)+' deve guardare · il timer parte subito')}${vTimer(c)}<div class="res"><button class="btn green" data-act="yes">Indovinato!</button><button class="btn white" data-act="no">Non indovinato</button></div></div>`;
   }
-  const playing=c.s?(w.ti>=0&&!g.T[w.ti].f):w.ti===g.tn;
+  const playing=c.s?(w.ti>=0&&!g.T[w.ti].f):w.ti===ct(g);
   if(!playing)return'';
   let role=roleOf(g,w.ti);const t=g.T[w.ti];if(role=='guess'&&R&&!peersU().some(p=>p.u===t.p[t.d].u))role='draw';const mate=t.p[role=='draw'?(t.p[t.d].u===UID?1-t.d:t.d):t.d];
-  const band=c.s?`<div class="cband"><span>Sorpresa!</span><span>${CATS[c.pk]}</span></div>`:`<div class="cband"><span>${c.k} passi · ${CATS[c.pk]}</span><span>${prize}</span></div>`;
+  const band=c.s?`<div class="cband"><span>Sorpresa!</span><span>${CATS[c.pk]}</span></div>`:`<div class="cband"><span>${c.fin?'Traguardo':c.k+' passi'} · ${CATS[c.pk]}</span><span>${prize}</span></div>`;
   if(role=='guess')return `<div class="card guesser ${c.s?'sur':'k'+c.pk}" role="dialog" aria-label="Indovina"><div class="cband"><span>Indovina!</span><span>${c.s?'Sorpresa':CATS[c.pk]}</span></div>${c.un?vTimer(c,true):`<div class="tbig wait">${av(mate.a,44)}<b>${esc(mate.n)}</b><span>sta per guardare il tema</span></div>`}<p class="muted" style="text-align:center;margin:12px 0 0">Guarda il foglio di ${esc(mate.n)} e indovina prima che scada il tempo.</p></div>`;
   const btns=c.s?`<button class="btn green wide" data-act="win" data-v="${w.ti}">Abbiamo indovinato!</button>${w.ti===g.tn?'<button class="link" data-act="none">Nessuno ha indovinato</button>':''}`:`<div class="res"><button class="btn green" data-act="yes">Indovinato!</button><button class="btn white" data-act="no">Non indovinato</button></div>`;
   return `<div class="card ${c.s?'sur':'k'+c.pk}" role="dialog" aria-label="Disegna">${band}<p class="muted">Disegni tu, indovina ${av(mate.a,20)}<b>${esc(mate.n)}</b>.</p>${vWord(c,'Il timer parte appena lo guardi')}${vTimer(c)}${btns}</div>`;
