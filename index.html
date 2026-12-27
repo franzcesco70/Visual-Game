@@ -176,7 +176,7 @@ h2 .pair{display:inline-flex;vertical-align:-4px}
 </div>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
-<script src="peerjs.min.js"></script>
+<script src="mqtt.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -276,65 +276,41 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 
 
-/* ---------- network: phones talk to each other directly (WebRTC via PeerJS), no accounts ---------- */
-const PJ=(()=>{const q=new URLSearchParams(location.search).get('pj');if(!q)return{debug:0};const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0}})();
-const RID=c=>'visualgame-v1-'+c.toLowerCase();
-const NET={join(c,creator){return new Promise((res,rej)=>{
-  let peer=null,mine={},list=[],fns=[],conns={},seen={},P={},isHost=false,hostConn=null,dead=false,lostAt=0,bt=0,firstDone=false,lastHost=0,dials=0;
-  const hb=setInterval(()=>{if(dead){clearInterval(hb);return}
-    if(isHost){const now=Date.now();for(const k in conns){if(now-(seen[k]||now)>9000){try{conns[k].close()}catch(e){}delete conns[k];delete P[k];delete seen[k]}}sched()}
-    else if(hostConn&&hostConn.open){try{hostConn.send({t:'h'})}catch(e){}if(Date.now()-lastHost>8000){const hc=hostConn;hostConn=null;try{hc.close()}catch(e){}lost()}}},2000);
-  const notify=()=>fns.forEach(f=>{try{f({})}catch(e){}});
+/* ---------- network: every phone connects to a free public MQTT relay (plain secure websocket, works on any network, no accounts) ---------- */
+const MQ=(()=>{const q=new URLSearchParams(location.search).get('mq');return q?[q]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt']})();
+const TOP=c=>'visualgame/v1/'+c.toLowerCase()+'/p/';
+const NET={join(c){return new Promise((res,rej)=>{
+  const base=TOP(c);let cli=null,mine={},map={},fns=[],dead=false,firstDone=false,nt=0,pt=0,bi=0;
+  const notify=()=>{clearTimeout(nt);nt=setTimeout(()=>fns.forEach(f=>{try{f({})}catch(e){}}),20)};
+  const payload=()=>JSON.stringify({p:mine,t:Date.now()});
+  const pubMine=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(cli&&cli.connected)cli.publish(base+UID,payload(),{retain:true,qos:1})},30)};
   const R={
-    peers:()=>list.map(x=>({peer:x.id,presence:x.p||{},isMe:peer&&x.id==peer.id,sameTab:peer&&x.id==peer.id})),
-    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}
-      if(isHost){if(peer&&peer.id)P[peer.id]=mine;sched()}else if(hostConn&&hostConn.open)hostConn.send({t:'p',p:mine});},
-    onPeers:(fn)=>{fns.push(fn);setTimeout(()=>fn({}),0);return()=>{fns=fns.filter(f=>f!==fn)}},
-    leave:async()=>{dead=true;clearInterval(hb);try{peer&&peer.destroy()}catch(e){}},
-    isHost:()=>isHost,connected:()=>isHost||!!(hostConn&&hostConn.open),
-    wake:()=>{if(dead||!peer)return;if(peer.destroyed){isHost?becomeHost(()=>becomeClient()):becomeClient();return}
-      if(peer.disconnected){try{peer.reconnect()}catch(e){}}
-      if(!isHost&&!(hostConn&&hostConn.open))lost()}
+    peers:()=>{const now=Date.now(),out=[];for(const u in map){const x=map[u];if(u!==UID&&now-x.seen>35000)continue;out.push({peer:u,presence:x.p||{},isMe:u===UID,sameTab:u===UID})}
+      if(!map[UID])out.push({peer:UID,presence:mine,isMe:true,sameTab:true});return out},
+    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}map[UID]={p:{...mine},seen:Date.now()};pubMine();notify()},
+    onPeers:fn=>{fns.push(fn);setTimeout(()=>fn({}),0);return()=>{fns=fns.filter(f=>f!==fn)}},
+    leave:async()=>{dead=true;clearInterval(hb);try{cli&&cli.publish(base+UID,'',{retain:true,qos:1},()=>cli.end(true))}catch(e){}},
+    isHost:()=>false,connected:()=>!!(cli&&cli.connected),
+    wake:()=>{if(!dead&&cli&&!cli.connected)try{cli.reconnect()}catch(e){}}
   };
-  function sched(){clearTimeout(bt);bt=setTimeout(()=>{list=Object.entries(P).map(([id,p])=>({id,p}));const m={t:'l',l:list};for(const k in conns){try{conns[k].send(m)}catch(e){}}notify()},25)}
+  const hb=setInterval(()=>{if(dead)return;if(cli&&cli.connected)cli.publish(base+UID,payload(),{retain:true,qos:1});notify()},10000);
   function done(ok,err){if(firstDone)return;firstDone=true;ok?res(R):rej(err)}
-  const netErr=e=>e.type=='network'||e.type=='server-error'||e.type=='socket-error'||e.type=='socket-closed';
-  /* whoever finds the room empty opens it with that code: the room lives as long as anyone is on the page */
-  function becomeHost(after){
-    if(dead)return;try{peer&&peer.destroy()}catch(e){}
-    isHost=true;hostConn=null;conns={};P={};
-    const me=new Peer(RID(c),PJ);peer=me;
-    me.on('open',id=>{if(peer!==me)return;P[id]=mine;sched();done(true)});
-    me.on('connection',cn=>{cn.on('open',()=>{conns[cn.peer]=cn;seen[cn.peer]=Date.now();cn.send({t:'l',l:list})});cn.on('data',m=>{seen[cn.peer]=Date.now();if(m&&m.t=='p'&&m.p&&typeof m.p=='object'){P[cn.peer]=m.p;sched()}});cn.on('close',()=>{delete conns[cn.peer];delete P[cn.peer];delete seen[cn.peer];sched()});cn.on('error',()=>{})});
-    me.on('error',e=>{if(peer!==me)return;if(e.type=='unavailable-id'){isHost=false;try{me.destroy()}catch(x){}after&&after()}else if(netErr(e)&&!firstDone)done(false,{code:'Non riesco a collegarmi a internet'})});
-    me.on('disconnected',()=>{if(!dead&&peer===me)setTimeout(()=>{try{if(peer===me&&me.disconnected&&!me.destroyed)me.reconnect()}catch(e){}},1000)});
-    me.on('close',()=>{if(!dead&&peer===me)setTimeout(()=>{if(!dead&&peer===me)becomeHost(()=>becomeClient())},1500)});
+  function connect(){
+    if(dead)return;const url=MQ[bi%MQ.length];
+    const me=mqtt.connect(url,{clientId:'vg_'+UID+'_'+rid(5).toLowerCase(),clean:true,connectTimeout:9000,reconnectPeriod:2000,keepalive:20,
+      will:{topic:base+UID,payload:'',retain:true,qos:1}});
+    cli=me;let ok=false;
+    const giveUp=setTimeout(()=>{if(!ok&&!firstDone&&cli===me){try{me.end(true)}catch(e){}bi++;if(bi<MQ.length)connect();else done(false,{code:'Non riesco a raggiungere il server del gioco: controlla internet, oppure prova con la rete mobile invece del Wi-Fi'})}},10000);
+    me.on('connect',()=>{ok=true;clearTimeout(giveUp);me.subscribe(base+'+',{qos:1});me.publish(base+UID,payload(),{retain:true,qos:1});done(true);notify()});
+    me.on('message',(topic,buf)=>{const u=topic.slice(base.length);if(!u)return;const s=buf.toString();
+      if(!s){delete map[u];notify();return}
+      try{const o=JSON.parse(s);if(!o||typeof o!='object')return;const t=typeof o.t=='number'?Math.min(o.t,Date.now()):Date.now();
+        if(u===UID&&map[u]&&map[u].seen>t)return;map[u]={p:o.p&&typeof o.p=='object'?o.p:{},seen:u===UID?Date.now():t};notify()}catch(e){}});
+    me.on('close',()=>notify());
+    me.on('error',()=>{});
   }
-  function becomeClient(){
-    if(dead)return;try{peer&&peer.destroy()}catch(e){}
-    isHost=false;dials=0;const me=new Peer(PJ);peer=me;
-    me.on('open',()=>{if(peer===me)dial()});
-    me.on('error',e=>{if(peer!==me)return;if(e.type=='peer-unavailable'){becomeHost(()=>setTimeout(becomeClient,1000))}else if(netErr(e)&&!firstDone)done(false,{code:'Non riesco a collegarmi a internet'})});
-    me.on('disconnected',()=>{if(!dead&&peer===me)setTimeout(()=>{try{if(peer===me&&me.disconnected&&!me.destroyed)me.reconnect()}catch(e){}},1000)});
-  }
-  function dial(){
-    if(dead||isHost||!peer)return;dials++;const cn=peer.connect(RID(c),{reliable:true});
-    setTimeout(()=>{if(!cn.open&&!dead&&!isHost&&hostConn!==cn){try{cn.close()}catch(e){}
-      if(firstDone)lost();else if(dials<3)dial();else done(false,{code:'La stanza c\'è ma non riesco a collegarmi: provate a stare tutti sulla stessa rete Wi-Fi'})}},12000);
-    cn.on('open',()=>{hostConn=cn;lostAt=0;lastHost=Date.now();cn.send({t:'p',p:mine});done(true);notify()});
-    cn.on('data',m=>{if(hostConn===cn)lastHost=Date.now();if(m&&m.t=='l'&&Array.isArray(m.l)){const s=JSON.stringify(m.l);if(s!==list._s){list=m.l;list._s=s;notify()}}});
-    cn.on('close',()=>{if(hostConn===cn){hostConn=null;lost()}});
-    cn.on('error',()=>{});
-  }
-  let lostT=0;
-  function lost(){
-    if(dead||isHost)return;if(!lostAt)lostAt=Date.now();notify();
-    if(lostT)return;
-    lostT=setTimeout(()=>{lostT=0;if(dead||isHost||(hostConn&&hostConn.open))return;
-      if(peer&&peer.open&&!peer.destroyed)dial();else becomeClient()},2000);
-  }
-  creator?becomeHost(()=>becomeClient()):becomeClient();
-  setTimeout(()=>done(false,{code:'Tempo scaduto: controlla la connessione e riprova'}),40000);
+  connect();
+  setTimeout(()=>done(false,{code:'Tempo scaduto: controlla la connessione e riprova'}),35000);
 })}};
 /* ---------- room (online) ---------- */
 const peersU=()=>{if(!R)return[];const seen={},out=[];for(const p of R.peers()){const pr=p.presence||{};if(typeof pr.u!='string'||seen[pr.u])continue;seen[pr.u]=1;out.push({u:pr.u.slice(0,16),n:String(pr.n||'Giocatore').slice(0,14),av:okA(pr.av),h:pr.h===1,tm:pr.tm&&typeof pr.tm=='object'?pr.tm:null,a:pr.a,g:pr.g})}return out};
@@ -375,7 +351,7 @@ function migrate(){
 async function joinRoom(c,creator){
   if(!api||joinBusy)return;c=cleanCode(c);if(c.length!=6){toast('Il codice della stanza ha 6 caratteri, per esempio #11A1AA');return}
   joinBusy=true;render();
-  try{if(R){try{await R.leave()}catch(e){}}R=await NET.join(c,creator||rejoinHost)}catch(e){joinBusy=false;R=null;toast('Non riesco a entrare nella stanza ('+(e&&e.code||'errore')+')');render();return}
+  try{if(R){try{await R.leave()}catch(e){}}R=await NET.join(c)}catch(e){joinBusy=false;R=null;toast('Non riesco a entrare nella stanza ('+(e&&e.code||'errore')+')');render();return}
   joinBusy=false;
   if(code!=c){ME.tm=null;ME.h=creator?1:0}else if(creator)ME.h=1;
   code=c;store.set('vg3-code',code);store.set('vg3-h',ME.h);mode='online';store.set('vg3-mode',mode);
@@ -561,7 +537,7 @@ window.vgDebug=()=>({conn:R&&R.connected(),isNetHost:R&&R.isHost(),peers:peersU(
 ME.h=store.get('vg3-h',0);
 render();
 (async()=>{
-  api=window.Peer?NET:null;
+  api=window.mqtt?NET:null;
   const hc=cleanCode(location.hash);if(hc.length==6){code=hc;if(mode=='online')mode='home'}
   if(api&&mode=='online'&&code)joinRoom(code,!!ME.h);else{if(mode=='online')mode='home';render()}
 })();

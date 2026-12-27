@@ -22,8 +22,9 @@ Si può anche giocare su un solo telefono passato di mano.
 ## Come funziona
 
 - `index.html`: tutto il gioco (grafica, regole, parole).
-- `peerjs.min.js`: libreria [PeerJS](https://peerjs.com) 1.5.4 (licenza MIT). I telefoni si collegano
-  direttamente tra loro (WebRTC) passando dal servizio gratuito di PeerJS; chi crea la stanza tiene
-  la partita, e se esce un altro giocatore prende il suo posto.
+- `mqtt.min.js`: libreria [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1 (licenza MIT). Ogni telefono si
+  collega a un server MQTT pubblico e gratuito (broker.emqx.io, con broker.hivemq.com e test.mosquitto.org
+  come riserva) che smista i messaggi della stanza. Chi guida la partita tiene lo stato del gioco; se esce,
+  un altro giocatore prende il suo posto.
 
 Il sito è pubblicato con GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root).
