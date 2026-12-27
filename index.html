@@ -280,53 +280,61 @@ const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
 const PJ=(()=>{const q=new URLSearchParams(location.search).get('pj');if(!q)return{debug:0};const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0}})();
 const RID=c=>'visualgame-v1-'+c.toLowerCase();
 const NET={join(c,creator){return new Promise((res,rej)=>{
-  let peer=null,mine={},list=[],fns=[],conns={},seen={},P={},isHost=false,hostConn=null,dead=false,lostAt=0,bt=0,tries=0,firstDone=false,lastHost=0;
+  let peer=null,mine={},list=[],fns=[],conns={},seen={},P={},isHost=false,hostConn=null,dead=false,lostAt=0,bt=0,firstDone=false,lastHost=0,dials=0;
   const hb=setInterval(()=>{if(dead){clearInterval(hb);return}
-    if(isHost){const now=Date.now();for(const k in conns){if(now-(seen[k]||now)>8000){try{conns[k].close()}catch(e){}delete conns[k];delete P[k];delete seen[k]}}sched()}
-    else if(hostConn&&hostConn.open){try{hostConn.send({t:'h'})}catch(e){}if(Date.now()-lastHost>7000){const hc=hostConn;hostConn=null;try{hc.close()}catch(e){}lost()}}},2000);
+    if(isHost){const now=Date.now();for(const k in conns){if(now-(seen[k]||now)>9000){try{conns[k].close()}catch(e){}delete conns[k];delete P[k];delete seen[k]}}sched()}
+    else if(hostConn&&hostConn.open){try{hostConn.send({t:'h'})}catch(e){}if(Date.now()-lastHost>8000){const hc=hostConn;hostConn=null;try{hc.close()}catch(e){}lost()}}},2000);
   const notify=()=>fns.forEach(f=>{try{f({})}catch(e){}});
   const R={
     peers:()=>list.map(x=>({peer:x.id,presence:x.p||{},isMe:peer&&x.id==peer.id,sameTab:peer&&x.id==peer.id})),
     presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}
-      if(isHost){P[peer.id]=mine;sched()}else if(hostConn&&hostConn.open)hostConn.send({t:'p',p:mine});},
+      if(isHost){if(peer&&peer.id)P[peer.id]=mine;sched()}else if(hostConn&&hostConn.open)hostConn.send({t:'p',p:mine});},
     onPeers:(fn)=>{fns.push(fn);setTimeout(()=>fn({}),0);return()=>{fns=fns.filter(f=>f!==fn)}},
     leave:async()=>{dead=true;clearInterval(hb);try{peer&&peer.destroy()}catch(e){}},
-    isHost:()=>isHost,connected:()=>isHost||!!(hostConn&&hostConn.open)
+    isHost:()=>isHost,connected:()=>isHost||!!(hostConn&&hostConn.open),
+    wake:()=>{if(dead||!peer)return;if(peer.destroyed){isHost?becomeHost(()=>becomeClient()):becomeClient();return}
+      if(peer.disconnected){try{peer.reconnect()}catch(e){}}
+      if(!isHost&&!(hostConn&&hostConn.open))lost()}
   };
   function sched(){clearTimeout(bt);bt=setTimeout(()=>{list=Object.entries(P).map(([id,p])=>({id,p}));const m={t:'l',l:list};for(const k in conns){try{conns[k].send(m)}catch(e){}}notify()},25)}
   function done(ok,err){if(firstDone)return;firstDone=true;ok?res(R):rej(err)}
+  const netErr=e=>e.type=='network'||e.type=='server-error'||e.type=='socket-error'||e.type=='socket-closed';
+  /* whoever finds the room empty opens it with that code: the room lives as long as anyone is on the page */
   function becomeHost(after){
     if(dead)return;try{peer&&peer.destroy()}catch(e){}
     isHost=true;hostConn=null;conns={};P={};
-    peer=new Peer(RID(c),PJ);
-    peer.on('open',id=>{P[id]=mine;sched();done(true)});
-    peer.on('connection',cn=>{cn.on('open',()=>{conns[cn.peer]=cn;seen[cn.peer]=Date.now();cn.send({t:'l',l:list})});cn.on('data',m=>{seen[cn.peer]=Date.now();if(m&&m.t=='p'&&m.p&&typeof m.p=='object'){P[cn.peer]=m.p;sched()}});cn.on('close',()=>{delete conns[cn.peer];delete P[cn.peer];delete seen[cn.peer];sched()});cn.on('error',()=>{})});
-    peer.on('error',e=>{if(e.type=='unavailable-id'){isHost=false;try{peer.destroy()}catch(x){}if(after)after();else{done(false,{code:'Codice già in uso: prova a creare una nuova stanza'})}}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){done(false,{code:'Non riesco a collegarmi a internet'})}});
-    peer.on('disconnected',()=>{if(!dead)try{peer.reconnect()}catch(e){}});
+    const me=new Peer(RID(c),PJ);peer=me;
+    me.on('open',id=>{if(peer!==me)return;P[id]=mine;sched();done(true)});
+    me.on('connection',cn=>{cn.on('open',()=>{conns[cn.peer]=cn;seen[cn.peer]=Date.now();cn.send({t:'l',l:list})});cn.on('data',m=>{seen[cn.peer]=Date.now();if(m&&m.t=='p'&&m.p&&typeof m.p=='object'){P[cn.peer]=m.p;sched()}});cn.on('close',()=>{delete conns[cn.peer];delete P[cn.peer];delete seen[cn.peer];sched()});cn.on('error',()=>{})});
+    me.on('error',e=>{if(peer!==me)return;if(e.type=='unavailable-id'){isHost=false;try{me.destroy()}catch(x){}after&&after()}else if(netErr(e)&&!firstDone)done(false,{code:'Non riesco a collegarmi a internet'})});
+    me.on('disconnected',()=>{if(!dead&&peer===me)setTimeout(()=>{try{if(peer===me&&me.disconnected&&!me.destroyed)me.reconnect()}catch(e){}},1000)});
+    me.on('close',()=>{if(!dead&&peer===me)setTimeout(()=>{if(!dead&&peer===me)becomeHost(()=>becomeClient())},1500)});
   }
   function becomeClient(){
     if(dead)return;try{peer&&peer.destroy()}catch(e){}
-    isHost=false;peer=new Peer(PJ);
-    peer.on('open',()=>dial());
-    peer.on('error',e=>{if(e.type=='peer-unavailable'){if(!firstDone){if(creator)becomeHost(()=>done(false,{code:'Stanza non trovata'}));else done(false,{code:'Stanza non trovata: controlla il codice'})}else lost()}else if(!firstDone&&(e.type=='network'||e.type=='server-error'||e.type=='socket-error'))done(false,{code:'Non riesco a collegarmi a internet'})});
-    peer.on('disconnected',()=>{if(!dead)try{peer.reconnect()}catch(e){}});
+    isHost=false;dials=0;const me=new Peer(PJ);peer=me;
+    me.on('open',()=>{if(peer===me)dial()});
+    me.on('error',e=>{if(peer!==me)return;if(e.type=='peer-unavailable'){becomeHost(()=>setTimeout(becomeClient,1000))}else if(netErr(e)&&!firstDone)done(false,{code:'Non riesco a collegarmi a internet'})});
+    me.on('disconnected',()=>{if(!dead&&peer===me)setTimeout(()=>{try{if(peer===me&&me.disconnected&&!me.destroyed)me.reconnect()}catch(e){}},1000)});
   }
   function dial(){
-    if(dead||isHost)return;const cn=peer.connect(RID(c),{reliable:true});
-    setTimeout(()=>{if(!cn.open&&!dead&&!isHost&&hostConn!==cn){try{cn.close()}catch(e){}if(firstDone)lost();else if(!creator)done(false,{code:'Stanza non trovata: controlla il codice'})}},5000);
-    cn.on('open',()=>{hostConn=cn;lostAt=0;tries=0;lastHost=Date.now();cn.send({t:'p',p:mine});done(true)});
+    if(dead||isHost||!peer)return;dials++;const cn=peer.connect(RID(c),{reliable:true});
+    setTimeout(()=>{if(!cn.open&&!dead&&!isHost&&hostConn!==cn){try{cn.close()}catch(e){}
+      if(firstDone)lost();else if(dials<3)dial();else done(false,{code:'La stanza c\'è ma non riesco a collegarmi: provate a stare tutti sulla stessa rete Wi-Fi'})}},12000);
+    cn.on('open',()=>{hostConn=cn;lostAt=0;lastHost=Date.now();cn.send({t:'p',p:mine});done(true);notify()});
     cn.on('data',m=>{if(hostConn===cn)lastHost=Date.now();if(m&&m.t=='l'&&Array.isArray(m.l)){const s=JSON.stringify(m.l);if(s!==list._s){list=m.l;list._s=s;notify()}}});
     cn.on('close',()=>{if(hostConn===cn){hostConn=null;lost()}});
     cn.on('error',()=>{});
   }
+  let lostT=0;
   function lost(){
     if(dead||isHost)return;if(!lostAt)lostAt=Date.now();notify();
-    const others=list.filter(x=>x.id!=RID(c)&&x.p&&typeof x.p.u=='string').map(x=>x.p.u).sort();
-    if(Date.now()-lostAt>6000&&others[0]===mine.u){becomeHost(()=>setTimeout(becomeClient,1500));return}
-    setTimeout(()=>{if(!dead&&!isHost&&!(hostConn&&hostConn.open)){if(peer&&peer.open)dial();else becomeClient()}},2000);
+    if(lostT)return;
+    lostT=setTimeout(()=>{lostT=0;if(dead||isHost||(hostConn&&hostConn.open))return;
+      if(peer&&peer.open&&!peer.destroyed)dial();else becomeClient()},2000);
   }
   creator?becomeHost(()=>becomeClient()):becomeClient();
-  setTimeout(()=>done(false,{code:'Tempo scaduto: controlla la connessione'}),15000);
+  setTimeout(()=>done(false,{code:'Tempo scaduto: controlla la connessione e riprova'}),40000);
 })}};
 /* ---------- room (online) ---------- */
 const peersU=()=>{if(!R)return[];const seen={},out=[];for(const p of R.peers()){const pr=p.presence||{};if(typeof pr.u!='string'||seen[pr.u])continue;seen[pr.u]=1;out.push({u:pr.u.slice(0,16),n:String(pr.n||'Giocatore').slice(0,14),av:okA(pr.av),h:pr.h===1,tm:pr.tm&&typeof pr.tm=='object'?pr.tm:null,a:pr.a,g:pr.g})}return out};
@@ -418,12 +426,12 @@ function vLobby(){
   if(newK<0||takenK.includes(newK))newK=PAWNS.findIndex((_,k)=>!takenK.includes(k));
   const mem=m=>`<span class="${m.u==UID?'you':''}">${av(m.av,24)}${esc(m.n)}${m.u==UID?' (tu)':''}${m.h?' · crea':''}</span>`;
   const tl=ts.map(t=>{const inT=t.m.some(m=>m.u==UID);return `<div class="team"><b><span class="pair">${pawn(t.k,28)}</span> ${esc(t.n)}</b><span>${t.m.length<2&&!mine?`<button class="btn aqua" data-act="tjoin" data-v="${esc(t.id)}">Entra</button>`:inT?`<button class="link" data-act="tleave">Esci</button>`:t.m.length<2?'<span class="kick">Cerca un compagno</span>':'<span class="kick">Completa</span>'}</span><div class="mem">${t.m.map(mem).join('')}</div></div>`}).join('')||'<p class="muted">Nessuna squadra ancora: creane una!</p>';
-  return `<div class="home"><section class="panel"><p class="kick">Codice della stanza</p><div class="bigcode">#${esc(code)}</div><p class="muted">Gli amici aprono il gioco, scrivono questo codice e premono Entra, oppure usano il link di invito.${iAmCreator?' Hai creato tu la stanza: avvii tu la partita.':''}</p>
+  return `<div class="home"><section class="panel"><p class="kick">Codice della stanza${R&&!R.connected()?' · riconnessione in corso…':''}</p><div class="bigcode">#${esc(code)}</div><p class="muted">Gli amici aprono il gioco, scrivono questo codice e premono Entra, oppure usano il link di invito.${iAmCreator?' Hai creato tu la stanza: avvii tu la partita.':''}</p>
   <div class="row" style="margin-bottom:14px"><button class="btn aqua" data-act="invite">Copia il link di invito</button></div><h2>Squadre</h2><div class="teams">${tl}</div>
   ${mine?'':`<div class="newteam"><h2 style="margin-top:14px">Crea la tua squadra</h2><input class="in" id="tname" maxlength="18" placeholder="Nome della squadra" aria-label="Nome della nuova squadra"><p class="kick" style="margin-top:10px">Pedina della squadra</p>${pawnPicker(newK,takenK,'tk')}<button class="btn pink wide" data-act="tcreate" style="margin-top:8px">Crea squadra</button></div>`}
   ${free.length?`<p class="note">Senza squadra: ${free.map(p=>esc(p.n)+(p.u==UID?' (tu)':'')).join(', ')}</p>`:''}
   <div class="row" style="margin-top:16px">${iAmCreator||!creator?`<button class="btn green" data-act="start" ${canStart?'':'disabled'}>Inizia la partita</button>`:'<span class="kick">Aspettate che chi ha creato la stanza avvii la partita.</span>'}<button class="btn white" data-act="leave">Esci dalla stanza</button></div>
-  <p class="note">${full.length>=2?'Giocano solo le squadre complete (2 giocatori).':'Servono almeno 2 squadre complete da 2 giocatori.'} ${ps.length} in stanza.</p></section>
+  <p class="note">${full.length>=2?'Giocano solo le squadre complete (2 giocatori).':'Servono almeno 2 squadre complete da 2 giocatori.'} ${ps.length} in stanza.</p>${ps.length<2?'<div class="warn">Per ora ci sei solo tu. Se aspetti degli amici, controlla che usino lo stesso codice. Chi è nella stanza tenga aperta questa pagina finché non sono entrati tutti.</div>':''}</section>
   <aside class="side">${vBoard(null)}</aside></div>`;
 }
 function vLocalSetup(){
@@ -547,6 +555,8 @@ setInterval(()=>{
   if(c&&c.un){const l=left(c),t=l>0?l+'s':'Tempo!';document.querySelectorAll('.timer').forEach(el=>{const n=el.querySelector('.tnum'),b=el.querySelector('.tbar i');if(n&&n.textContent!=t){n.textContent=t;if(b)b.style.width=l/60*100+'%';if(!l)el.classList.add('out')}})}
   migrate();
 },400);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&R&&R.wake)R.wake()});
+window.addEventListener('pageshow',()=>{if(R&&R.wake)R.wake()});
 window.vgDebug=()=>({conn:R&&R.connected(),isNetHost:R&&R.isHost(),peers:peersU().map(p=>[p.u,!!p.g&&p.g.v]),amHost,hasMyG:!!myG,noHostSince,ph:G&&G.ph,cache:!!store.get('vg3-g-'+code,null)});
 ME.h=store.get('vg3-h',0);
 render();
