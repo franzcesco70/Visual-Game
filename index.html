@@ -321,6 +321,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
 .tbtn{background:color-mix(in srgb,var(--tc) 22%,var(--s2));justify-content:flex-start;font-size:15px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 60%,transparent)}
 .tbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
+.resume>div{flex:1;display:grid;gap:4px}.resume span{color:var(--mut);font-size:15px}
 .lpgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:4px}
 .lpgrid.pw{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lpgrid .pick{aspect-ratio:1;padding:4px}
@@ -798,7 +800,7 @@ let mode=store.get('vg5-mode','home');
 const SAMPLE=[['Razzi',6,'Anna',0,'Luca',5],['Dinosauri',0,'Marta',4,'Paolo',9],['Ciambelle',7,'Giulia',2,'Sara',1],['Paperelle',5,'Marco',8,'Elena',3],['Folletti',1,'Chiara',10,'Davide',6],['Fantasmi',3,'Ilaria',11,'Franco',7]];
 let LS=store.get('vg7-ls',null)||{n:3,T:SAMPLE.map(x=>({n:x[0],k:x[1],p:[{n:x[2],a:x[3]},{n:x[4],a:x[5]}]}))};
 let LG=store.get('vg5-lg',null);
-let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null;
+let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null,RESUME=null;
 const shown={};                 /* which cards this phone has uncovered, keyed by game AND card so a new game never starts uncovered */
 const cardKey=(g,c)=>g.seed+':'+c.id;
 const saveLocal=()=>{store.set('vg7-ls',LS);store.set('vg5-lg',LG)};
@@ -941,6 +943,7 @@ function vHome(){
   const st=api===undefined?'<p class="hint">Collegamento…</p>':api===null?'<p class="warn">Il gioco online non si è caricato: controlla la connessione. Puoi giocare con un solo telefono.</p>':'';
   const dis=!api||joinBusy?'disabled':'';
   return `${vHeader()}<div class="home"><section class="me">
+    ${RESUME?`<div class="resume"><div><b>Partita in corso</b><span>${RESUME.k=='online'?'Stanza #'+esc(RESUME.code):'Su un solo telefono'}</span></div><button class="btn sec sm" data-act="resume" ${RESUME.k=='online'&&!api?'disabled':''}>Riprendi</button><button class="ib sm" data-act="dismiss" aria-label="Lascia perdere">${icon('cross',16)}</button></div>`:''}
     <h1 class="title">Disegna. Indovina.<br><span>Ruba i dobloni.</span></h1>
     <div class="merow"><span class="bigav">${av(ME.av,84)}</span><input class="in" id="nick" maxlength="14" placeholder="Il tuo nickname" value="${esc(ME.n)}" autocomplete="nickname" aria-label="Il tuo nickname"></div>
     <div class="avgrid" role="radiogroup" aria-label="Il tuo personaggio">${AVS.map((a,i)=>`<button class="pick${i==ME.av?' on':''}" data-act="av" data-v="${i}" role="radio" aria-checked="${i==ME.av}" aria-label="${a[0]}" title="${a[0]}">${av(i,52)}</button>`).join('')}</div>
@@ -1419,7 +1422,8 @@ function view(){
   if(mode=='online'&&R){const g=curG();if(g){const w=curW();return{scr:'og',g,w,app:vGame(g,w),modal:hm||(g.ph=='card'&&g.cd?vCard(g,w):'')}}return{scr:'ol',app:vLobby(),modal:hm}}
   return{scr:'h',app:vHome(),modal:hm};
 }
-function doRender(){
+let seenAt=0;
+function doRender(){if(mode!='home'&&Date.now()-seenAt>20000){seenAt=Date.now();store.set('vg5-seen',seenAt)}
   const v=view(),app=$('#app'),md=$('#modal'),moves=[];
   if(v.g){if(posSeed!==v.g.seed){prevPos={};posSeed=v.g.seed}
     v.g.T.forEach((t,j)=>{if(prevPos[j]!=null&&prevPos[j]!==t.pos)moves.push({j,from:prevPos[j],to:t.pos})})}
@@ -1470,9 +1474,11 @@ function onAct(el){
   case'snd':AU.on=!AU.on;store.set('vg5-snd',AU.on);if(AU.on){ac();sfx('join')}render();break;
   case'help':help=!help;render();break;
   case'av':ME.av=okA(+v);saveMe();pushMe();pickFx={kind:'av',sel:'.avgrid .pick.on img'};render();break;
-  case'create':if(readNick())joinRoom(rid(6),true);break;
-  case'join':if(readNick())joinRoom($('#code')?.value||'',false);break;
-  case'local':mode='local';store.set('vg5-mode',mode);render();break;
+  case'create':RESUME=null;if(readNick())joinRoom(rid(6),true);break;
+  case'join':RESUME=null;if(readNick())joinRoom($('#code')?.value||'',false);break;
+  case'local':mode='local';RESUME=null;store.set('vg5-mode',mode);render();break;
+  case'resume':{const r=RESUME;RESUME=null;if(!r)break;if(r.k=='online'){if(api)joinRoom(r.code,!!ME.h)}else{mode='local';store.set('vg5-mode',mode)}render();break}
+  case'dismiss':{if(RESUME&&RESUME.k=='local'){LG=null;saveLocal()}RESUME=null;render();break}
   case'home':mode='home';store.set('vg5-mode',mode);render();break;
   case'tk':newK=okK(+v);pickFx={kind:'pw',k:newK,sel:'.ntrow .tpawn svg'};render();break;
   case'tcreate':{const n=($('#tname')?.value||teamDraft).trim().slice(0,18);if(!n){toast('Scrivi il nome della squadra');$('#tname')?.focus();return}ME.tm={c:n,k:newK};teamDraft='';pushMe();break}
@@ -1518,10 +1524,15 @@ NARROW.addEventListener('change',render);
 setInterval(tick,200);setInterval(spinCoins,500);
 window.vgDebug=()=>({conn:R&&R.connected(),peers:peersU().map(p=>[p.u,!!p.g&&p.g.v]),amHost,hasMyG:!!myG,noHostSince,ph:G&&G.ph});
 ME.h=store.get('vg5-h',0);
-{const hc=cleanCode(location.hash);if(hc.length==6){code=hc;if(mode=='online')mode='home'}}
+/* opening the link always starts at the home screen; a recent game is offered, never forced */
+{const hc=cleanCode(location.hash),fresh=Date.now()-store.get('vg5-seen',0)<3*3600e3;
+ if(hc.length==6){code=hc;RESUME=null}
+ else if(fresh&&mode=='online'&&code)RESUME={k:'online',code};
+ else if(fresh&&mode=='local'&&LG&&LG.ph!='end')RESUME={k:'local'};
+ mode='home';store.set('vg5-mode',mode)}
 render();
 api=window.mqtt?NET:null;
-if(api&&mode=='online'&&code)joinRoom(code,!!ME.h);else{if(mode=='online')mode='home';render()}
+render();
 
 }
 </script>
