@@ -813,7 +813,9 @@ body{color:var(--tx)}
  .lg span{display:none}
  .duo.big{display:none}
 }
-@media(orientation:landscape) and (max-height:330px){.home .cast{display:none}.home .vgtitle{grid-row:1/9;align-self:center}}
+@media(orientation:landscape) and (max-height:360px){.home .cast{display:none}.home .vgtitle{grid-row:1/9;align-self:center}}
+.fsnote{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--yel);color:var(--ink);font:800 13px/1.2 var(--font);text-align:left;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.fsnote svg{flex:none}
 </style>
 </head>
 <body>
@@ -1418,7 +1420,7 @@ function vHome(){
     <div class="avgrid" role="radiogroup" aria-label="Il tuo personaggio">${AVS.map((a,i)=>`<button class="pick${i==ME.av?' on':''}" data-act="av" data-v="${i}" role="radio" aria-checked="${i==ME.av}" aria-label="${a[0]}" title="${a[0]}">${av(i,52)}</button>`).join('')}</div>
     <button class="btn prim big" data-act="create" ${dis}>${icon('plus',20)} Crea stanza</button>
     <div class="joinrow"><input class="in code" id="code" maxlength="7" placeholder="#CODICE" value="${codeDraft?esc(codeDraft):code?'#'+esc(code):''}" aria-label="Codice della stanza" autocapitalize="characters" autocomplete="off"><button class="btn sec" data-act="join" ${dis}>Entra</button></div>
-    ${st}<div class="${standalone()||INST.done?'':'duo2'}"><button class="btn ghost" data-act="local">${icon('phone',18)} Un telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa</button>`}</div></section></div>`;
+    ${st}${!standalone()&&(INST.inapp||(INST.ios&&!document.documentElement.requestFullscreen))?`<button class="fsnote" data-act="install">${icon('dl',16)}<span>${INST.inapp?'Per giocare a schermo intero apri il link nel browser':'Su iPhone le barre spariscono solo dall\'app: tocca qui per installarla'}</span></button>`:''}<div class="${standalone()||INST.done?'':'duo2'}"><button class="btn ghost" data-act="local">${icon('phone',18)} Un telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa</button>`}</div></section></div>`;
 }
 function vLobby(){
   const ps=peersU(),ts=lobbyTeams(ps),mine=myTeamIn(ts),full=ts.filter(t=>t.m.length==2);
@@ -2045,8 +2047,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&help){help=false;render()}});
 /* landscape only: where the browser allows it (Android, installed app), hold the screen sideways */
 {const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};lock();
  /* a phone in the browser: the first tap takes the game full screen, hiding the browser and phone bars (Android); iPhone browsers do not allow it, there the installed app hides them */
- const full=()=>{const d=document.documentElement;if(document.fullscreenElement||standalone()||!matchMedia('(pointer:coarse)').matches)return lock();const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(lock,()=>{})}catch(e){}else lock()};
- document.addEventListener('pointerup',full,{passive:true});document.addEventListener('fullscreenchange',()=>{fitBoard(true)})}
+ const full=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement||!matchMedia('(pointer:coarse)').matches)return lock();const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(lock,()=>{})}catch(e){}else lock()};
+ ['pointerup','touchend','click'].forEach(ev=>document.addEventListener(ev,full,{passive:true}));document.addEventListener('fullscreenchange',()=>{fitBoard(true)})}
 
 }
 </script>
