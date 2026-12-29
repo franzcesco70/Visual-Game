@@ -330,6 +330,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .tbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resume{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
 .resume>div{flex:1;display:grid;gap:4px}.resume span{color:var(--mut);font-size:15px}
+.isteps{list-style:none;margin:0;padding:4px 0 0;display:grid;gap:12px;counter-reset:st}
+.isteps li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.35}
+.sico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--s3);color:var(--tx)}
 .lpgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:4px}
 .lpgrid.pw{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lpgrid .pick{aspect-ratio:1;padding:4px}
@@ -807,7 +810,12 @@ let mode=store.get('vg5-mode','home');
 const SAMPLE=[['Razzi',6,'Anna',0,'Luca',5],['Dinosauri',0,'Marta',4,'Paolo',9],['Ciambelle',7,'Giulia',2,'Sara',1],['Paperelle',5,'Marco',8,'Elena',3],['Folletti',1,'Chiara',10,'Davide',6],['Fantasmi',3,'Ilaria',11,'Franco',7]];
 let LS=store.get('vg7-ls',null)||{n:3,T:SAMPLE.map(x=>({n:x[0],k:x[1],p:[{n:x[2],a:x[3]},{n:x[4],a:x[5]}]}))};
 let LG=store.get('vg5-lg',null);
-let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null,RESUME=null;
+let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null,RESUME=null,instSheet=false;
+/* install: Android and desktop Chrome hand us a prompt to fire from our button; iPhone only allows Share, Add to Home Screen */
+const INST={ev:null,done:0,ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),android:/android/i.test(navigator.userAgent),inapp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok|Snapchat/i.test(navigator.userAgent)};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;try{render()}catch(x){}});
+addEventListener('appinstalled',()=>{INST.ev=null;INST.done=1;instSheet=false;try{render()}catch(x){}});
 const shown={};                 /* which cards this phone has uncovered, keyed by game AND card so a new game never starts uncovered */
 const cardKey=(g,c)=>g.seed+':'+c.id;
 const saveLocal=()=>{store.set('vg7-ls',LS);store.set('vg5-lg',LG)};
@@ -946,6 +954,14 @@ function vBoard(g,hi){
     return `<div class="pwn ch${okK(t.k)}${j===cur?' cur':''}${FACE[j]=='scaleX(-1)'?' flip':''}" data-key="p${j}" data-t="${j}" data-k="${okK(t.k)}" data-sc="${sc}" style="left:${x}%;top:${y}%;--sc:${sc};--tc:${teamColor(t)}"><i class="shd"></i><div class="stand"><div class="body">${pawn(t.k,60)}</div></div></div>`}).join(''):'';
   return `<section class="stage"><div class="board" style="--cols:${Gm.cols};--rows:${Gm.rows}" aria-label="Carosello"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>${cells}${pl}</div></section>`;
 }
+Object.assign(IC,{dl:'<path d="M12 3.5v11m0 0l-4.5-4.5M12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',share:'<path d="M12 14.5V3.5m0 0L8 7.5M12 3.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',dots:'<circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/>',addsq:'<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'});
+function vInstall(){if(!instSheet)return'';
+  const step=(ic,t)=>`<li><span class="sico">${icon(ic,20)}</span><span>${t}</span></li>`;
+  const steps=INST.inapp?[step('link','Questo link si è aperto dentro un\'altra app, che non permette di installare.'),step('dots','Tocca il menu dell\'app e scegli «Apri nel browser» (Safari su iPhone, Chrome su Android).'),step('dl','Lì tocca di nuovo «Installa l\'app».')]
+   :INST.ios?[step('share','Tocca <b>Condividi</b>: il quadrato con la freccia, in basso (in alto su iPad).'),step('addsq','Scorri e tocca <b>Aggiungi alla schermata Home</b>.'),step('check','Tocca <b>Aggiungi</b>: l\'icona compare tra le tue app.')]
+   :INST.android?[step('dots','Tocca il menu <b>⋮</b> in alto a destra di Chrome.'),step('dl','Scegli <b>Installa app</b> (o «Aggiungi a schermata Home»).'),step('check','Conferma: l\'icona compare tra le tue app.')]
+   :[step('dl','Nella barra degli indirizzi tocca l\'icona di installazione, oppure apri il menu del browser.'),step('check','Scegli <b>Installa Visual Game</b> e conferma.')];
+  return `<div class="card inst" data-key="inst"><div class="cband"><span>${icon('dl',18)} Installa Visual Game</span><button class="ib sm" data-act="instx" aria-label="Chiudi">${icon('cross',16)}</button></div><ol class="isteps">${steps.join('')}</ol></div>`}
 function vHome(){
   const st=api===undefined?'<p class="hint">Collegamento…</p>':api===null?'<p class="warn">Il gioco online non si è caricato: controlla la connessione. Puoi giocare con un solo telefono.</p>':'';
   const dis=!api||joinBusy?'disabled':'';
@@ -956,7 +972,7 @@ function vHome(){
     <div class="avgrid" role="radiogroup" aria-label="Il tuo personaggio">${AVS.map((a,i)=>`<button class="pick${i==ME.av?' on':''}" data-act="av" data-v="${i}" role="radio" aria-checked="${i==ME.av}" aria-label="${a[0]}" title="${a[0]}">${av(i,52)}</button>`).join('')}</div>
     <button class="btn prim big" data-act="create" ${dis}>${icon('plus',20)} Crea stanza</button>
     <div class="joinrow"><input class="in code" id="code" maxlength="7" placeholder="#CODICE" value="${codeDraft?esc(codeDraft):code?'#'+esc(code):''}" aria-label="Codice della stanza" autocapitalize="characters" autocomplete="off"><button class="btn sec" data-act="join" ${dis}>Entra</button></div>
-    ${st}<button class="btn ghost" data-act="local">${icon('phone',18)} Un solo telefono</button></section>
+    ${st}<button class="btn ghost" data-act="local">${icon('phone',18)} Un solo telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa l'app</button>`}</section>
     <div class="hero">${vBoard(null)}</div></div>`;
 }
 function vLobby(){
@@ -1427,7 +1443,7 @@ function view(){
   const hm=help?vHelp():'';
   if(mode=='local'){if(LG){const w=curW();return{scr:'lg',g:LG,w,app:vGame(LG,w),modal:hm||(LG.ph=='card'&&LG.cd?vCard(LG,w):'')}}return{scr:'ls',app:vLocalSetup(),modal:hm||vLPick()}}
   if(mode=='online'&&R){const g=curG();if(g){const w=curW();return{scr:'og',g,w,app:vGame(g,w),modal:hm||(g.ph=='card'&&g.cd?vCard(g,w):'')}}return{scr:'ol',app:vLobby(),modal:hm}}
-  return{scr:'h',app:vHome(),modal:hm};
+  return{scr:'h',app:vHome(),modal:hm||vInstall()};
 }
 let seenAt=0;
 function doRender(){if(mode!='home'&&Date.now()-seenAt>20000){seenAt=Date.now();store.set('vg5-seen',seenAt)}
@@ -1483,6 +1499,8 @@ function onAct(el){
   case'av':ME.av=okA(+v);saveMe();pushMe();pickFx={kind:'av',sel:'.avgrid .pick.on img'};render();break;
   case'create':RESUME=null;if(readNick())joinRoom(rid(6),true);break;
   case'join':RESUME=null;if(readNick())joinRoom($('#code')?.value||'',false);break;
+  case'install':if(INST.ev&&!INST.inapp){const ev=INST.ev;INST.ev=null;ev.prompt();ev.userChoice.then(c=>{if(c&&c.outcome=='accepted')INST.done=1;render()}).catch(()=>{})}else{instSheet=true}render();break;
+  case'instx':instSheet=false;render();break;
   case'local':mode='local';RESUME=null;store.set('vg5-mode',mode);render();break;
   case'resume':{const r=RESUME;RESUME=null;if(!r)break;if(r.k=='online'){if(api)joinRoom(r.code,!!ME.h)}else{mode='local';store.set('vg5-mode',mode)}render();break}
   case'dismiss':{if(RESUME&&RESUME.k=='local'){LG=null;saveLocal()}RESUME=null;render();break}
@@ -1522,7 +1540,7 @@ function onAct(el){
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sq[data-act]');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();onAct(el)}
-  if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&(help||lpick)){help=false;lpick=null;render()}});
+  if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&(help||lpick||instSheet)){help=false;lpick=null;instSheet=false;render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='tname'){teamDraft=t.value.slice(0,18)}else if(t.id=='code'){codeDraft=t.value.slice(0,7)}else if(t.id=='nick'){ME.n=t.value.slice(0,14);saveMe()}else if(t.dataset.ls!=null){const T=LS.T[+t.dataset.ls];if(t.dataset.f=='n')T.n=t.value;else T.p[+t.dataset.f].n=t.value;saveLocal()}});
 document.addEventListener('change',e=>{if(e.target.id=='nick')pushMe()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){if(R&&R.wake)R.wake();render()}});
