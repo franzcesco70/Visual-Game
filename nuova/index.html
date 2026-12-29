@@ -386,7 +386,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .vgtitle .lt{display:block;font:400 clamp(64px,19vw,88px)/.86 var(--disp);color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
 .vgtitle .lt b{font-weight:400;background:linear-gradient(90deg,var(--yel),#ff3d81 55%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none}
 .vgtitle small{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:99px;background:var(--ink);color:var(--paper);font:800 15px Nunito,sans-serif}
-.cast{position:relative;height:192px;overflow:hidden;pointer-events:none}
+.cast{position:relative;height:192px;overflow:visible;pointer-events:none}
 .arc{position:absolute;inset:0}
 .arc .bc{position:absolute;left:0;top:0;width:62px;height:62px;margin:-31px 0 0 -31px;perspective:300px;will-change:transform,opacity;opacity:0}
 .arc .bc::after{content:"";position:absolute;left:12%;right:12%;bottom:-10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#000a,#0000)}
@@ -539,7 +539,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
  .tile{box-shadow:0 3px 0 var(--k-0a0b11),inset 0 1px 0 var(--k-ffffff12)}
  .sq.occ .tile{box-shadow:0 3px 0 var(--k-0a0b11)}
  .pwn{width:calc(100% / var(--cols) * 1.25);transform:translate(-50%,-84%) scale(var(--sc))}
- .game .stage{width:var(--fitw,100%);flex:none;padding:calc(var(--fitw,100%) / var(--cols) * .55) 0 4px}
+ .game .stage{width:var(--fitw,100%);flex:none;padding:calc(var(--fitw,100%) / var(--cols) * 1.25 + 46px) 0 6px}
  .game .scores{grid-column:2;grid-row:1;margin-top:38px;display:flex;flex-wrap:wrap;gap:4px;padding:0;background:none;border:0}
  .game .turn{grid-column:2;grid-row:2;align-self:start;max-height:100%;overflow:auto;padding:10px 8px 6px}
  .game .ticker{display:none}
@@ -619,6 +619,29 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 }
 /* ---------- desktop and tablet: the same layout as before, with the legend and the podium ---------- */
 @media(min-height:521px){.lrows{display:grid;gap:16px}}
+/* pickers never scroll: the grid is sized so every choice fits on screen */
+.card.avpick,.card[data-key=lpick]{overflow:hidden;max-height:none}
+.card.avpick .cband{position:static}
+#modal{overscroll-behavior:contain}
+.lpgrid .pick{min-width:0}
+@media(orientation:landscape) and (max-height:520px){
+ #modal:has(.avpick),#modal:has([data-key=lpick]){overflow:hidden}
+ .card.avpick,.card[data-key=lpick]{width:min(94vw,calc((100dvh - 110px) * 3.6))}
+ .card[data-key=lpick]:has(.lpgrid.pw){width:min(94vw,calc((100dvh - 96px) * 8))}
+ .lpgrid.pw{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .lpgrid{gap:6px}
+}
+@media(max-height:700px) and (orientation:portrait){.card.avpick,.card[data-key=lpick]{width:min(94vw,calc((100dvh - 120px) * 1.6))}}
+/* cards never move under the finger: nothing behind or inside them scrolls; only the instructions, which are long, scroll inside their own card */
+html,body{overscroll-behavior:none}
+#modal:not(:has(.help)){overflow:hidden;touch-action:none}
+#modal:not(:has(.help)) .card{overflow:hidden;touch-action:none}
+#modal:has(.help){align-items:start}
+.card.help{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:520px){
+ html:has(.game) body,html:has(.home) body,html:has(.lobby) body{position:fixed;inset:0;overflow:hidden}
+ .card.help{max-height:calc(100dvh - 16px)}
+}
 </style>
 </head>
 <body>
@@ -1706,7 +1729,7 @@ function doRender(){if(mode!='home'&&Date.now()-seenAt>20000){seenAt=Date.now();
   const hopMs=moves.length&&!RM.matches?Math.max(...moves.map(m=>walkDur(v.g.T[m.j].k,Math.abs(m.to-m.from))))+150:0;
   md.style.setProperty('--d',hopMs+'ms');
   if(v.app!==lastApp){morph(app,v.app);lastApp=v.app}if(v.modal!==lastModal){morph(md,v.modal);lastModal=v.modal}
-  {const st=document.querySelector('.game .stage');if(st&&!FITTED.has(st)){FITTED.add(st);fitBoard(true);RO.observe(st.parentNode)}}
+  {const st=document.querySelector('.game .stage');if(st){if(!FITTED.has(st)){FITTED.add(st);fitBoard(true);RO.observe(st.parentNode)}else if(FITW&&st.style.getPropertyValue('--fitw')!==FITW+'px')st.style.setProperty('--fitw',FITW+'px')}}
   if(v.g){moves.forEach(hop);v.g.T.forEach((t,j)=>prevPos[j]=t.pos);
     const s=JSON.stringify(v.g);
     if(s!==lastSig){if(lastG&&lastG.seed===v.g.seed)diffFx(lastG,v.g,v.w,hopMs);lastSig=s;lastG=JSON.parse(s)}}
@@ -1832,22 +1855,24 @@ if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWo
   c.querySelectorAll('.shine').forEach(sh=>sh.animate([{backgroundPosition:'85% 0'},{backgroundPosition:'-60% 0'}],{duration:950,easing:'ease-in-out'}));
   c.querySelectorAll('.spk').forEach((sp,i)=>sp.animate([{opacity:0,transform:'scale(.2) rotate(0)'},{opacity:1,transform:`translate(${(i-1)*12}px,-26px) scale(1.2) rotate(45deg)`,offset:.35},{opacity:0,transform:`translate(${(i-1)*18}px,-38px) scale(.4) rotate(90deg)`}],{duration:800,delay:320+i*60,easing:'ease-out'}))};
  const loop=now=>{const dt=Math.min(64,now-last);last=now;const arc=document.querySelector('.arc');
-  if(arc&&!document.hidden){let s=ST.get(arc);if(!s){s={t:0,prev:null,n:0};ST.set(arc,s)}
-   const W=arc.clientWidth||360,cs=arc.querySelectorAll('.bc'),n=cs.length,R=Math.max(260,W*.72),CX=W/2,TOP=72,SPAN=Math.min(1.5,2*Math.asin(Math.min(1,(W/2+20)/R))),LOOP=Math.max(SPAN+.5,n*.27);
+  if(arc&&!document.hidden){let s=ST.get(arc);if(!s){s={t:0,prev:null,n:0,fr:0,geo:null};ST.set(arc,s)}
+   const cs=arc.querySelectorAll('.bc'),n=cs.length;if(!s.geo||s.fr++%30==0){const W=arc.clientWidth||360,Hc=arc.clientHeight||150,cr=(cs[0]&&cs[0].offsetWidth/2)||31,TOP=Math.min(cr+30,Hc*.45),w=Math.max(40,W/2-cr-8),avail=Math.max(8,Hc-TOP-cr-6),R=Math.max(w*1.08,w*w/(2*avail));s.geo={W,CX:W/2,TOP,R,cr,SPAN:2*Math.asin(Math.min(1,w/R))}}
+   const {CX,TOP,R,SPAN,cr}=s.geo,LOOP=Math.max(SPAN+.6,n*(2*cr+14)/R);
    if(!RM.matches)s.t=(s.t+dt/1000*.05)%1;let top=null,best=9;
-   cs.forEach((c,i)=>{const u=(i/n+s.t)%1,a=LOOP*(.5-u),x=CX+R*Math.sin(a),y=TOP+R*(1-Math.cos(a)),f=Math.max(0,Math.min(1,(SPAN/2-Math.abs(a))/.25));
+   cs.forEach((c,i)=>{const u=(i/n+s.t)%1,a=LOOP*(.5-u),x=CX+R*Math.sin(a),y=TOP+R*(1-Math.cos(a)),f=Math.max(0,Math.min(1,(SPAN/2-Math.abs(a))/(SPAN*.18)));
     c.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(-a*34).toFixed(1)}deg)`;c.style.opacity=f.toFixed(2);if(Math.abs(a)<best){best=Math.abs(a);top=c}});
    if(top&&top!==s.prev&&best<.06){s.prev=top;s.n++;if(s.n%5==0&&!RM.matches)jump(top)}}
   if(arc)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),400)};requestAnimationFrame(loop)}
 
 /* phone: the board takes the space that is left, never more, so the page never scrolls */
 let fitKey='';const FITTED=new WeakSet(),RO=new ResizeObserver(()=>fitBoard(true));
+let FITW=0;
 function fitBoard(force){const col=document.querySelector('.game .bcol'),st=col&&col.querySelector('.stage');if(!st){fitKey='';return}
- if(!matchMedia('(max-width:900px),(max-height:520px)').matches){st.style.removeProperty('--fitw');fitKey='';return}
- const W=col.clientWidth,H=col.clientHeight;if(!W||!H)return;const key=W+'x'+H+':'+st.getAttribute('style');if(!force&&key===fitKey&&st.style.getPropertyValue('--fitw'))return;fitKey=key;
- st.style.setProperty('--fitw',W+'px');const h1=st.offsetHeight;if(h1<=H)return;
- let w=Math.floor(W*H/h1);st.style.setProperty('--fitw',w+'px');
- for(let k=0;k<3&&st.offsetHeight>H;k++){w=Math.floor(w*H/st.offsetHeight)-2;st.style.setProperty('--fitw',w+'px')}}
+ if(!matchMedia('(max-width:900px),(max-height:520px)').matches){st.style.removeProperty('--fitw');fitKey='';FITW=0;return}
+ const W=col.clientWidth,H=col.clientHeight;if(!W||!H)return;const key=W+'x'+H;if(!force&&key===fitKey&&FITW){st.style.setProperty('--fitw',FITW+'px');return}fitKey=key;
+ st.style.setProperty('--fitw',W+'px');let w=W;const h1=st.offsetHeight;
+ if(h1>H){w=Math.floor(W*H/h1);st.style.setProperty('--fitw',w+'px');for(let k=0;k<3&&st.offsetHeight>H;k++){w=Math.floor(w*H/st.offsetHeight)-2;st.style.setProperty('--fitw',w+'px')}}
+ FITW=w}
 addEventListener('resize',()=>{fitBoard(true)});
 
 addEventListener('keydown',e=>{if(e.key=='Escape'&&(help||avOpen)){help=false;avOpen=false;render()}});
