@@ -146,8 +146,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .sq.land .tile{animation:landglow 3.4s ease-in-out infinite}
 @keyframes landglow{0%,100%{box-shadow:0 5px 0 var(--k-0a0b11),0 0 22px var(--k-8fd8ff40)}50%{box-shadow:0 5px 0 var(--k-0a0b11),0 0 34px var(--k-8fd8ff77)}}
 .sq.hi{cursor:pointer}
-.sq.hi .tile{animation:higlow 1.3s ease-in-out infinite;transform:translateZ(4px)}
-.sq.hi:hover .tile{transform:translateZ(14px) scale(1.05)}
+.sq.hi .tile{animation:higlow 1.3s ease-in-out infinite}
+.sq.hi:hover .tile{filter:brightness(1.3)}
 @keyframes higlow{0%,100%{box-shadow:0 5px 0 var(--k-0a0b11),0 0 0 2px var(--k-ffffffaa)}50%{box-shadow:0 5px 0 var(--k-0a0b11),0 0 0 3px var(--k-fff6fa),0 0 22px var(--k-ffffff66)}}
 .cshd{position:absolute;left:30%;right:30%;top:47%;height:15%;border-radius:50%;background:radial-gradient(closest-side,var(--k-000b),var(--k-0000));animation:cshd 3.2s ease-in-out infinite;animation-delay:var(--w,0s)}
 .cn{position:absolute;left:50%;top:56%;width:60%;transform:translate(-50%,-100%);transform-style:preserve-3d;pointer-events:none;transition:transform .4s}
@@ -318,6 +318,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
 .tbtn{background:color-mix(in srgb,var(--tc) 22%,var(--s2));justify-content:flex-start;font-size:15px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 60%,transparent)}
 .tbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:4px}
+.lpgrid.pw{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lpgrid .pick{aspect-ratio:1;padding:4px}
+.lpgrid .pick img,.lpgrid .pick svg{width:100%;height:auto}
+.lpgrid .pick.on{border-color:var(--k-fff6fa)}
+.word.static{cursor:default}
 .help .rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rules li{display:flex;align-items:center;gap:8px;font-weight:600;padding:8px 8px;border-radius:12px;background:var(--s2)}
 .rules li b{font:900 20px/1 var(--font)}
@@ -789,7 +795,7 @@ let mode=store.get('vg5-mode','home');
 const SAMPLE=[['Razzi',6,'Anna',0,'Luca',5],['Dinosauri',0,'Marta',4,'Paolo',9],['Ciambelle',7,'Giulia',2,'Sara',1],['Paperelle',5,'Marco',8,'Elena',3],['Folletti',1,'Chiara',10,'Davide',6],['Fantasmi',3,'Ilaria',11,'Franco',7]];
 let LS=store.get('vg7-ls',null)||{n:3,T:SAMPLE.map(x=>({n:x[0],k:x[1],p:[{n:x[2],a:x[3]},{n:x[4],a:x[5]}]}))};
 let LG=store.get('vg5-lg',null);
-let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false;
+let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null;
 const shown={};                 /* which cards this phone has uncovered, keyed by game AND card so a new game never starts uncovered */
 const cardKey=(g,c)=>g.seed+':'+c.id;
 const saveLocal=()=>{store.set('vg7-ls',LS);store.set('vg5-lg',LG)};
@@ -960,8 +966,11 @@ function vLobby(){
 }
 function vLocalSetup(){
   const rows=LS.T.slice(0,LS.n).map((t,i)=>`<div class="lteam" style="--tc:${PAWNS[okK(t.k)].c}"><button class="pick on" data-act="lk" data-v="${i}" aria-label="Cambia pedina">${pawn(t.k,46)}</button><input class="in" id="ln${i}" data-ls="${i}" data-f="n" maxlength="18" value="${esc(t.n)}" aria-label="Nome squadra ${i+1}">${t.p.map((p,j)=>`<div class="lp"><button class="pick" data-act="la" data-v="${i}" data-j="${j}" aria-label="Cambia personaggio">${av(p.a,40)}</button><input class="in" id="lp${i}${j}" data-ls="${i}" data-f="${j}" maxlength="14" value="${esc(p.n)}" aria-label="Giocatore ${j+1} squadra ${i+1}"></div>`).join('')}</div>`).join('');
-  return `${vHeader()}<div class="lobby one"><section class="panel local"><div class="seg">${[2,3,4,5,6].map(k=>`<button data-act="ln" data-v="${k}" class="${k==LS.n?'on':''}" aria-pressed="${k==LS.n}" aria-label="${k} coppie">${k}</button>`).join('')}<span class="hint">coppie · tocca pedine e personaggi per cambiarli</span></div>${rows}<button class="btn go big" data-act="lstart">${icon('play',18)} Inizia</button></section></div>`;
+  return `${vHeader()}<div class="lobby one"><section class="panel local"><div class="seg">${[2,3,4,5,6].map(k=>`<button data-act="ln" data-v="${k}" class="${k==LS.n?'on':''}" aria-pressed="${k==LS.n}" aria-label="${k} coppie">${k}</button>`).join('')}<span class="hint">coppie. Tocca una pedina o un ritratto per sceglierlo.</span></div>${rows}<button class="btn go big" data-act="lstart">${icon('play',18)} Inizia</button></section></div>`;
 }
+function vLPick(){if(!lpick)return'';const pw=lpick.k=='pw',t=LS.T[lpick.i];if(!t)return'';const cur=pw?okK(t.k):okA((t.p[lpick.j]||{}).a);
+  const items=pw?PAWNS.map((P,k)=>`<button class="pick${k==cur?' on':''}" data-act="lpk" data-v="${k}" aria-label="${P.n}" aria-pressed="${k==cur}">${pawn(k,64)}</button>`):AVS.map((a,k)=>`<button class="pick${k==cur?' on':''}" data-act="lpk" data-v="${k}" aria-label="${a[0]}" aria-pressed="${k==cur}">${av(k,56)}</button>`);
+  return `<div class="card" data-key="lpick"><div class="cband"><span>${pw?'Scegli la pedina':'Scegli il ritratto'}</span><button class="ib sm" data-act="lpx" aria-label="Chiudi">${icon('cross',16)}</button></div><div class="lpgrid${pw?' pw':''}">${items.join('')}</div></div>`}
 const vTimer=(c,big)=>`<div class="timer${big?' big':''}" data-live data-un="${c.un||0}" data-go="${c.go||0}"><div class="tw"><div class="tb"><i></i></div><span class="tn">60</span></div></div>`;
 const duo=t=>`<span class="duo">${icon('pencil',13)}${av(t.p[t.d].a,22)}<span>${esc(t.p[t.d].n)}</span><i></i>${icon('ask',13)}${av(t.p[1-t.d].a,22)}<span>${esc(t.p[1-t.d].n)}</span></span>`;
 const thead=t=>`<div class="thead">${pawn(t.k,40)}<div><b>${esc(t.n)}</b>${duo(t)}</div></div>`;
@@ -1001,7 +1010,7 @@ function vCard(g,w){
     if(!c.un){const canGo=w.local||w.ti===g.tn;
       return `<div class="card sur" data-key="${key}">${band}<div class="surhead"><span class="boltbig">${icon('bolt',54)}</span><h2>Sfida per tutti</h2><p>Disegnano <b>tutte le coppie insieme</b>. Chi indovina per primo vince.</p></div>${list}${canGo?`<button class="btn prim big" data-act="sgo">${icon('play',18)} Tutti pronti? Via!</button>`:`<p class="hint">Il via lo dà ${esc(g.T[g.tn].n)}</p>`}</div>`}
     const role=w.local?'draw':roleOf(g,w.ti),ag=`data-go-at="${c.go}" ${now<c.go?'disabled':''}`;
-    const body=role=='draw'?word('Disegnatori: guardate e disegnate tutti insieme')+vTimer(c):vTimer(c,true);
+    const body=role=='draw'?`<div class="word show static"><b>${esc(c.w)}</b><small>Disegnatori: disegnate tutti insieme</small></div>`+vTimer(c):vTimer(c,true);
     const btns=w.local?`<div class="who">${act.map(o=>`<button class="btn tbtn" style="--tc:${teamColor(o.t)}" data-act="win" data-v="${o.j}" ${ag}>${pawn(o.t.k,24)}<span>${esc(o.t.n)}</span></button>`).join('')}</div><button class="btn ghost sm" data-act="none" ${ag}>Nessuno</button>`
       :role=='draw'?`<button class="btn go big" data-act="win" data-v="${w.ti}" ${ag}>${icon('check',20)} Abbiamo indovinato!</button>${w.ti===g.tn?`<button class="btn ghost sm" data-act="none" ${ag}>Nessuno ha indovinato</button>`:''}`:'';
     return `<div class="card sur" data-key="${key}">${band}<div class="cd321" data-pre-go="${c.go}" ${now>=c.go?'hidden':''}><span class="tn321"></span><small>preparate le matite…</small></div><div class="afterg" data-go-at="${c.go}" ${now<c.go?'hidden':''}>${body}${btns}</div></div>`;
@@ -1403,7 +1412,7 @@ const curG=()=>mode=='local'?LG:mode=='online'&&R&&G&&G.ph&&G.ph!='lobby'&&valid
 const curW=()=>mode=='local'?{local:true,ti:-1,host:false}:G&&G.T?Object.assign(who(G,UID),{host:amHost}):{ti:-1,host:false,local:false};
 function view(){
   const hm=help?vHelp():'';
-  if(mode=='local'){if(LG){const w=curW();return{scr:'lg',g:LG,w,app:vGame(LG,w),modal:hm||(LG.ph=='card'&&LG.cd?vCard(LG,w):'')}}return{scr:'ls',app:vLocalSetup(),modal:hm}}
+  if(mode=='local'){if(LG){const w=curW();return{scr:'lg',g:LG,w,app:vGame(LG,w),modal:hm||(LG.ph=='card'&&LG.cd?vCard(LG,w):'')}}return{scr:'ls',app:vLocalSetup(),modal:hm||vLPick()}}
   if(mode=='online'&&R){const g=curG();if(g){const w=curW();return{scr:'og',g,w,app:vGame(g,w),modal:hm||(g.ph=='card'&&g.cd?vCard(g,w):'')}}return{scr:'ol',app:vLobby(),modal:hm}}
   return{scr:'h',app:vHome(),modal:hm};
 }
@@ -1472,8 +1481,10 @@ function onAct(el){
     if(navigator.share)navigator.share({title:'Visual Game',text:'Entra nella mia stanza di Visual Game: #'+code,url:u}).catch(()=>{});
     else (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiato!'),()=>toast(u));break}
   case'ln':LS.n=+v;saveLocal();render();break;
-  case'lk':{const t=LS.T[+v];t.k=(okK(t.k)+1)%PAWNS.length;saveLocal();pickFx={kind:'pw',k:t.k,sel:`[data-act=lk][data-v="${+v}"] svg`};render();break}
-  case'la':{const p=LS.T[+v].p[+el.dataset.j];p.a=(okA(p.a)+1)%AVS.length;saveLocal();pickFx={kind:'av',sel:`[data-act=la][data-v="${+v}"][data-j="${+el.dataset.j}"] img`};render();break}
+  case'lk':lpick={k:'pw',i:+v};render();break;
+  case'lpx':lpick=null;render();break;
+  case'lpk':{if(!lpick)break;const t=LS.T[lpick.i];if(lpick.k=='pw'){t.k=okK(+v);pickFx={kind:'pw',k:t.k,sel:`[data-act=lk][data-v="${lpick.i}"] svg`}}else{const p=t.p[lpick.j];p.a=okA(+v);pickFx={kind:'av',sel:`[data-act=la][data-v="${lpick.i}"][data-j="${lpick.j}"] img`}}lpick=null;saveLocal();render();break}
+  case'la':lpick={k:'av',i:+v,j:+el.dataset.j};render();break;
   case'lstart':LG=newGame(LS.T.slice(0,LS.n).map(t=>({n:t.n.trim()||'Squadra',k:okK(t.k),p:t.p.map((p,j)=>({u:'',n:p.n.trim()||'Giocatore '+(j+1),a:okA(p.a)}))})));saveLocal();render();break;
   case'lquit':if(sure(el,'Tocca ancora per chiudere la partita')){LG=null;saveLocal();render()}break;
   case'peek':{const c=g&&g.cd;if(!c)return;const k=cardKey(g,c);shown[k]=!shown[k];if(shown[k]){sfx('reveal');if(!c.un&&!c.s)act({t:'rev'})}render();break}
@@ -1492,7 +1503,7 @@ function onAct(el){
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sq[data-act]');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();onAct(el)}
-  if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&help){help=false;render()}});
+  if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&(help||lpick)){help=false;lpick=null;render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='tname'){teamDraft=t.value.slice(0,18)}else if(t.id=='code'){codeDraft=t.value.slice(0,7)}else if(t.id=='nick'){ME.n=t.value.slice(0,14);saveMe()}else if(t.dataset.ls!=null){const T=LS.T[+t.dataset.ls];if(t.dataset.f=='n')T.n=t.value;else T.p[+t.dataset.f].n=t.value;saveLocal()}});
 document.addEventListener('change',e=>{if(e.target.id=='nick')pushMe()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){if(R&&R.wake)R.wake();render()}});
