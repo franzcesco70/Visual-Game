@@ -666,7 +666,7 @@ body{color:var(--tx)}
  #app:has(.game){height:100dvh;overflow:hidden;position:relative}
  #app:has(.game) header.top{position:absolute;right:max(10px,env(safe-area-inset-right));top:6px;margin:0;z-index:5}
  #app:has(.game) header.top .logo,#app:has(.game) .rchip{display:none}
- .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,34%);grid-template-rows:auto minmax(0,1fr);gap:8px;height:100%;align-items:stretch}
+ .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(236px,30%);grid-template-rows:auto minmax(0,1fr);gap:8px;height:100%;align-items:stretch}
  .game .side{display:contents}
  .game .bcol{grid-column:1;grid-row:1/3;min-height:0;display:flex;align-items:center;justify-content:center}
  .game .stage{width:var(--fitw,100%);flex:none;padding-top:clamp(14px,4vh,28px)}
@@ -1023,11 +1023,11 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const NARROW=matchMedia('(max-width:700px)');
 
 /* ---------- board ---------- */
-const LAYOUT='S001221211521122B521152B21511B2512B112F';
+const LAYOUT='S00112112212511B52125B115122B12521B121251121B2F';
 const N=LAYOUT.length;
-const SPW=(()=>{const o=[];let r=0,c=-1,dr=0,dc=1;[9,6,8,4,6,2,4].forEach(L=>{for(let k=0;k<L;k++){r+=dr;c+=dc;o.push({r,c})}[dr,dc]=[dc,-dr]});return o})();
+const SPW=(()=>{const o=[];let r=0,c=-1,dr=0,dc=1;[11,6,10,4,8,2,6].forEach(L=>{for(let k=0;k<L;k++){r+=dr;c+=dc;o.push({r,c})}[dr,dc]=[dc,-dr]});return o})();
 /* wide screens: 9 columns x 7 rows; phones: the same spiral turned on its side, 7 x 9, so the squares are bigger */
-const geo=()=>NARROW.matches?{cols:7,rows:9,at:i=>({r:SPW[i].c,c:SPW[i].r})}:{cols:9,rows:7,at:i=>SPW[i]};
+const geo=()=>({cols:11,rows:7,at:i=>SPW[i]});   /* always sideways: the game is played in landscape */
 const board=[...LAYOUT].map(ch=>ch=='S'?{t:'start'}:ch=='0'?{t:'empty'}:ch=='B'?{t:'bonus'}:ch=='F'?{t:'end'}:{t:'pts',v:+ch*100});
 const CAT={3:'Oggetto',4:'Azione',5:'Chi o dove',6:'Random'};
 const CATL={3:'Oggetto',4:'Azione',5:'Professione, luogo o animale',6:'Random'};
@@ -1906,7 +1906,10 @@ function onAct(el){
   case'again':if(mode=='local'){LG=null;saveLocal();render()}else if(amHost&&myG){myG={v:myG.v+1,ph:'lobby'};pub();sync()}break;
   }
 }
-document.addEventListener('click',e=>{if(help&&e.target.id=='modal'){help=false;render();return}const el=e.target.closest('[data-act]');if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
+/* the tilted 3D board can hand a tap to the board itself: give it to the nearest highlighted square instead */
+function nearSq(e){const bd=e.target.closest&&e.target.closest('.board');if(!bd)return null;let best=null,bdist=1e9;
+  bd.querySelectorAll('.sq.hi').forEach(s=>{const r=(s.querySelector('.tile')||s).getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bdist&&d<Math.max(r.width,r.height)*.8){bdist=d;best=s}});return best}
+document.addEventListener('click',e=>{if(help&&e.target.id=='modal'){help=false;render();return}const el=e.target.closest('[data-act]')||nearSq(e);if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sq[data-act]');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();onAct(el)}
   if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&(help||lpick||instSheet)){help=false;lpick=null;instSheet=false;render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='tname'){teamDraft=t.value.slice(0,18)}else if(t.id=='code'){codeDraft=t.value.slice(0,7)}else if(t.id=='nick'){ME.n=t.value.slice(0,14);saveMe()}else if(t.dataset.ls!=null){const T=LS.T[+t.dataset.ls];if(t.dataset.f=='n')T.n=t.value;else T.p[+t.dataset.f].n=t.value;saveLocal()}});
