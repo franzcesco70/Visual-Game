@@ -539,7 +539,7 @@ html.scr-home #app .ib{background:var(--paper);color:var(--ink);border:3px solid
  .tile{box-shadow:0 3px 0 var(--k-0a0b11),inset 0 1px 0 var(--k-ffffff12)}
  .sq.occ .tile{box-shadow:0 3px 0 var(--k-0a0b11)}
  .pwn{width:calc(100% / var(--cols) * 1.25);transform:translate(-50%,-84%) scale(var(--sc))}
- .game .stage{width:var(--fitw,100%);flex:none;padding:calc(var(--fitw,100%) / var(--cols) * 1.25 + 46px) 0 6px}
+ .game .stage{width:var(--fitw,100%);flex:none;padding:calc(var(--fitw,100%) / var(--cols) * 1.1 + 34px) 0 6px}
  .game .scores{grid-column:2;grid-row:1;margin-top:38px;display:flex;flex-wrap:wrap;gap:4px;padding:0;background:none;border:0}
  .game .turn{grid-column:2;grid-row:2;align-self:start;max-height:100%;overflow:auto;padding:10px 8px 6px}
  .game .ticker{display:none}
@@ -1622,7 +1622,7 @@ const WALKS=[
 {id:'razzo',name:'Razzo',defs:RK_DEFS,svg:ROCKET,noFlip:1,
  
  
- walk(c){const P0=700,L=480,TV=950,DS=620,D=P0+L+TV+DS+300,up=-48;
+ walk(c){const P0=700,L=480,TV=950,DS=620,D=P0+L+TV+DS+300,up=-Math.round(Math.min(48,Math.max(20,c.sv.getBoundingClientRect().height*.95)));
   [0,220,440].forEach((t,i)=>c.later(t,()=>{fx.puff(c.x0-12+i*12,.8);snd('pff',.8)}));
   const FL=[],fd=L+TV+DS;for(let i=0;i<=20;i++){const f=i/20;FL.push({offset:f,opacity:f<.04||f>.97?0:1,transform:`scale(${f<.04?.3:1},${f<.04?.2:i%2?1.18:.92})`})}AN(c.q('.p-flame'),FL,{duration:fd,delay:P0-80});
   c.bd.animate([{offset:0,transform:'translateY(0px) rotate(0deg) scale(1,1)'},{offset:P0/D,transform:'translateY(0px) rotate(0deg) scale(1,1)',easing:'ease-in'},{offset:(P0+L)/D,transform:`translateY(${up}px) rotate(0deg) scale(1,1)`,easing:'ease-in-out'},{offset:(P0+L+TV*.5)/D,transform:`translateY(${up-16}px) rotate(${22*c.dir}deg) scale(1,1)`,easing:'ease-in-out'},{offset:(P0+L+TV)/D,transform:`translateY(${up}px) rotate(0deg) scale(1,1)`,easing:'ease-out'},{offset:(P0+L+TV+DS)/D,transform:'translateY(0px) rotate(0deg) scale(1,1)'},{offset:(P0+L+TV+DS+120)/D,transform:'translateY(1.5px) rotate(0deg) scale(1.03,.97)'},{offset:1,transform:'translateY(0px) rotate(0deg) scale(1,1)'}],{duration:D});
@@ -1672,7 +1672,10 @@ function hop(m){
   const sv=pw.querySelector('.stand svg'),bdy=pw.querySelector('.body');if(!sv||!bdy)return;
   const tok={};pw._hop=tok;const later=(ms,fn)=>setTimeout(()=>{if(pw._hop===tok&&pw.isConnected)fn()},ms);
   const frac=t=>{const mm=/translateX\((-?[\d.]+)px\)\s*$/.exec(t);return mm?1-(+mm[1])/(-L):1};
-  const wk={dataset:(DSTORE[m.j]=DSTORE[m.j]||{rot:0}),cloneNode:()=>pw.cloneNode(true),animate:(kfs,o)=>pw.animate(kfs.map(x=>({...x,transform:tf(frac(x.transform))})),o)};
+  const wk={dataset:(DSTORE[m.j]=DSTORE[m.j]||{rot:0}),cloneNode:()=>pw.cloneNode(true),animate:(kfs,o)=>{/* every move follows the squares: between two keyframes, add one at each corner of the path so nothing cuts across */
+    const n=kfs.length,offs=kfs.map((x,i)=>x.offset!=null?x.offset:(n==1?1:i/(n-1))),fr=kfs.map(x=>frac(x.transform)),V=seg.map(s=>s/L),out=[];
+    for(let i=0;i<n;i++){out.push({...kfs[i],offset:offs[i],transform:tf(fr[i])});if(i<n-1){const fa=fr[i],fb=fr[i+1];if(Math.abs(fb-fa)>1e-6){const lo=Math.min(fa,fb),hi=Math.max(fa,fb);let vs=V.filter(v=>v>lo+1e-6&&v<hi-1e-6);if(fb<fa)vs=vs.reverse();for(const v of vs)out.push({offset:offs[i]+(offs[i+1]-offs[i])*(v-fa)/(fb-fa),transform:tf(v)})}}}
+    return pw.animate(out,o)}};
   const c={wk,bd:bdy,sv,n,x0:0,x1:L,dir:face=='scaleX(-1)'?1:-1,dx:-L,face,prevFace,q:s=>[...sv.querySelectorAll(s)],at:f=>f*L,later,
     move:(D,o={})=>pw.animate(P.map((_,i)=>({offset:seg[i]/L,transform:tf(seg[i]/L)})),{duration:D,easing:o.easing||'linear',delay:o.delay||0,fill:'backwards'})};
   const D=WK.walk(c);
