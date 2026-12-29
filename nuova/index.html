@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2a1b11">
+<meta name="theme-color" content="#0b0c12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <meta name="description" content="Party game di disegno a coppie da browser: stanza con codice, pedine-personaggio, dobloni da vincere e sfide per tutti.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 /* Hallmark · job: play · shape: app screens (home, room, board, card) · genre: playful · theme: custom (Visual Game, dark field with coin metals)
  * hero: board-led · nav: wordmark and three icon buttons · footer: none, it is an app · imagery: illustrated portraits by the user, pawns and doubloons built in SVG · signature: the spiral board of floating doubloons, walked by the pawns
@@ -372,450 +372,253 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .spark{position:fixed;left:0;top:0;width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px currentColor}
 .conf{position:fixed;left:0;top:0;width:9px;height:14px;border-radius:2px}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--k-fff6fa);color:var(--k-0b0c12);padding:12px 16px;border-radius:14px;font-weight:700;z-index:70;max-width:90vw;box-shadow:0 10px 30px var(--k-0008)}
-/* ===== Direction A: illustrated board game. Cream printed card stock, ink outlines and hard ink shadows on a dark wood table.
-   Lilita One letters titles, numbers and buttons; Nunito carries the few sentences. Team and category colours are flat fields. ===== */
-:root{--font:Nunito,system-ui,sans-serif;--disp:'Lilita One',Nunito,system-ui,sans-serif;--ink:#1c1410;--paper:#f6ecd6;--paper2:#ead9b5;--paper3:#dcc79c;--wood:#3a2618;--wood2:#2a1b11;
- --red:#e8453c;--teal:#22b8a0;--yel:#ffc83d;--pink:#ff3d81;--blue:#3d7bff;--green:#4cbf5c;--inkm:#6b5a44;
- --bg:#1f140c;--tx:#f6ecd6;--mut:#c9b89a;--s1:var(--paper);--s2:var(--paper2);--s3:var(--paper3);--line:var(--ink);
- --c1:#ffc83d;--c2:#22b8a0;--k3:#ffc83d;--k4:#22b8a0;--k5:#ff3d81;--k6:#3d7bff}
-body::before{background:repeating-linear-gradient(92deg,#ffffff06 0 2px,#0000 2px 14px),repeating-linear-gradient(88deg,#0000 0 40px,#00000020 40px 44px),radial-gradient(70% 55% at 50% 30%,#ffd9a014,#0000 70%),linear-gradient(170deg,var(--wood),var(--wood2))}
-body{color:var(--tx)}
-/* paper surfaces: inside them the text is ink */
-.panel,.card,.team,.resume,.lteam,.drw li,.pickhint,.srow.cur,.theme,.word,.in,.seg button,.rchip{--tx:var(--ink);--mut:var(--inkm)}
-.panel{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink)}
-.hint{color:var(--mut)}
-.kick{color:var(--inkm);font-weight:800}
-/* header */
-.logo{font:400 26px/1 var(--disp);letter-spacing:0;color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
-.logo i{display:none}
-.logo b{font-weight:400;margin-left:6px;color:var(--yel)}
-.ib{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:13px}
-.ib:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.ib.sm{border-width:2px;box-shadow:0 3px 0 var(--ink)}
-.rchip{background:var(--yel);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:400 18px/1 var(--disp)}
-/* buttons */
-.btn{font:400 21px/1.05 var(--disp);border:3px solid var(--ink);color:var(--ink);text-shadow:none;--edge:var(--ink);background:var(--paper);box-shadow:0 6px 0 var(--ink)}
-.btn:hover:not(:disabled){filter:brightness(1.05)}
-.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
-.btn:disabled{opacity:.55;filter:saturate(.4)}
-.btn.big{font-size:23px;min-height:58px}
-.btn.sm{font-size:18px;border-width:3px;box-shadow:0 4px 0 var(--ink)}
-.btn.prim{background:var(--red);color:var(--paper);-webkit-text-stroke:0}
-.btn.sec{background:var(--teal);color:var(--ink);text-shadow:none}
-.btn.go{background:var(--green);color:var(--ink);text-shadow:none}
-.btn.bad{background:var(--paper);color:var(--red)}
-.btn.ghost{background:var(--paper);color:var(--ink)}
-.tbtn{color:var(--ink)!important;background:color-mix(in srgb,var(--tc) 35%,var(--paper));box-shadow:0 4px 0 var(--ink)}
-.in{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:700 18px/1 var(--font)}
-.in::placeholder{color:#8a7658}
-.in.code{font:400 22px/1 var(--disp);letter-spacing:.08em}
-.pick{background:var(--paper2);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
-.pick.on{background:var(--yel);border-color:var(--ink);box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--paper);transform:scale(1.06)}
-.av{border:2px solid var(--ink);background:var(--paper2)}
-/* home */
+/* ===== Visual Game, merged look: the current dark scene and panels, the new layout; the home keeps the new illustrated widgets ===== */
+:root{--disp:'Lilita One',Nunito,system-ui,sans-serif;--ink:#1c1410;--paper:#f6ecd6;--paper2:#ead9b5;--red:#e8453c;--teal:#22b8a0;--yel:#ffc83d;
+ --k3:#ffc83d;--k4:#2ee6c5;--k5:#7fe0a0;--k6:#ff8a3d}
+/* ---------- home: the new widgets on the current dark background ---------- */
+#app:has(.home) header.top{justify-content:flex-start}
+#app:has(.home) header.top .logo{display:none}
+#app:has(.home) .hbtns{margin-left:0}
+#app:has(.home) .ib{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);filter:none}
+.home{grid-template-columns:minmax(0,480px);justify-content:center;align-items:start}
+.home .me{gap:12px}
 .vgtitle{text-align:center;margin:4px 0 0}
 .vgtitle .lt{display:block;font:400 clamp(64px,19vw,88px)/.86 var(--disp);color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
-.vgtitle .lt b{font-weight:400;background:linear-gradient(90deg,var(--yel),var(--pink) 55%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none}
-.vgtitle small{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:99px;background:var(--ink);color:var(--paper);font:800 15px var(--font)}
-.cast{position:relative;height:150px;margin:-4px -12px 0;overflow:visible;pointer-events:none}
+.vgtitle .lt b{font-weight:400;background:linear-gradient(90deg,var(--yel),#ff3d81 55%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none}
+.vgtitle small{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:99px;background:var(--ink);color:var(--paper);font:800 15px Nunito,sans-serif}
+.cast{position:relative;height:192px;overflow:hidden;pointer-events:none}
 .arc{position:absolute;inset:0}
 .arc .bc{position:absolute;left:0;top:0;width:62px;height:62px;margin:-31px 0 0 -31px;perspective:300px;will-change:transform,opacity;opacity:0}
 .arc .bc::after{content:"";position:absolute;left:12%;right:12%;bottom:-10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#000a,#0000)}
 .arc .cnf{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-14deg)}
 .arc .spk{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;background:var(--paper);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
 .arc .spk.s2{left:12%;top:4px;width:11px;height:11px;background:var(--yel)}.arc .spk.s3{left:88%;top:2px;width:12px;height:12px}
-.merow{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px}
-.merow .in{box-shadow:none;border-width:2px}
-.bigav .av{border-width:3px}
-.resume{background:var(--yel);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
-.resume b{font:400 20px/1 var(--disp)}
-/* lobby */
-.codebig{font:400 clamp(46px,12vw,68px)/1 var(--disp);letter-spacing:.04em;color:var(--ink);background:none;-webkit-text-fill-color:var(--ink)}
-.roomcard{background:var(--yel)}
-.face small{color:var(--inkm)}
-.team{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:0 12px 0 0;gap:12px;grid-template-columns:76px minmax(0,1fr) auto}
-.team::before{display:none}
-.team .tpawn{align-self:stretch;display:grid;place-items:center;background:var(--tc);border-right:3px solid var(--ink);padding:6px}
-.team .tinfo{padding:10px 0}
-.team.mine{box-shadow:0 5px 0 var(--ink),0 0 0 3px var(--yel)}
-.tname{font:400 24px/1 var(--disp)}
-.mem b{font-weight:800}
-.mem.me b{color:var(--red)}
-.slot{border:3px dashed var(--ink);opacity:.5;border-radius:22%;color:var(--ink);font:400 22px/1 var(--disp)}
-.seg button{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:400 22px/1 var(--disp)}
-.seg button.on{background:var(--yel);color:var(--ink)}
-.lteam{background:color-mix(in srgb,var(--tc) 22%,var(--paper));border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
-/* board: a printed plancia on the table */
-.board::before{content:"";position:absolute;inset:-2.2%;background:var(--paper);border:3px solid var(--ink);border-radius:clamp(10px,3cqw,22px);box-shadow:0 7px 0 var(--ink),0 26px 40px #0009;transform:translateZ(-2px)}
-.board::after{content:"";position:absolute;inset:-.8%;border:2px dashed #1c141030;border-radius:clamp(8px,2.4cqw,18px);transform:translateZ(-1px);pointer-events:none}
-.track polyline{stroke:#1c141055;stroke-width:3;stroke-dasharray:1 9}
-.tile{inset:5%;border-radius:20%;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}
-.tile .lbl{font:400 calc(100cqw / var(--cols) * .24)/1 var(--disp);color:var(--paper)}
-.sq.start .tile{background:var(--ink)}
-.sq.empty .tile{background:transparent;box-shadow:inset 0 0 0 2px #1c141055}
-.sq.spent .tile{background:var(--paper3);box-shadow:inset 0 0 0 2px #1c141088,0 3px 0 #1c141088}
-.sq.spent .disc.gone{color:#6b5a4499}
-.sq.end .tile{background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper) 0 50%) 0 0/34% 34%;box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}
-.sq.end .disc.fin{display:none}
-.sq.occ .tile{background:radial-gradient(circle at 50% 55%,#fffbe8 0,#fff1bf 30%,#f6dc8e 62%,var(--paper2) 90%);box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink),0 0 18px #ffd36a66}
-.sq.hi .tile{background:#fff8e6}
-.sq.hi .tile::after{box-shadow:0 0 0 3px var(--yel),0 0 0 6px var(--ink)}
-.sq.land .tile::after{box-shadow:0 0 0 3px var(--yel)}
-.sq.hi:hover .tile{filter:none;background:#fff}
-.chip{color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);font:400 14px/1 var(--disp);padding:3px 7px 3px 4px}
-.chip.c3{background:var(--k3)}.chip.c4{background:var(--k4)}.chip.c5{background:var(--k5)}.chip.c6{background:var(--k6);color:var(--paper)}
-.chip.fr{background:var(--paper)}
-/* turn panel */
-.turn{padding-top:20px}
-.turn::before{height:8px;background:var(--tc);box-shadow:none;border-bottom:3px solid var(--ink)}
-.turn.sur::before{background:var(--pink);box-shadow:none}
-.thead b{font:400 25px/1 var(--disp)}
-.duo{color:var(--inkm);font-weight:700}
-.duo span,.duo b{color:var(--ink)}
-.pickhint{background:var(--paper2);color:var(--ink);border:2px solid var(--ink);font-weight:800}
-.pickhint.me{background:var(--yel);color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
-.lg{display:grid;justify-items:center;gap:5px;text-align:center}
-.lg b{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:var(--c);display:grid;place-items:center;font:400 22px/1 var(--disp);color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.lg.c6 b{color:var(--paper);-webkit-text-stroke:1px var(--ink)}
-.lg span{font:400 15px/1.1 var(--disp);color:var(--ink)}
-.cat{background:var(--paper2);border:2px solid var(--ink);color:var(--ink)}
-.cat.c3,.cat.c4,.cat.c5,.cat.c6{color:var(--ink)}
-.cat.c3{background:var(--k3)}.cat.c4{background:var(--k4)}.cat.c5{background:var(--k5)}.cat.c6{background:var(--k6);color:var(--paper)}
-.cat.wide small{color:inherit;font-weight:800}
-.cat.c6.wide small{color:var(--paper)}
-.theme{background:var(--yel);border:3px solid var(--ink);border-radius:14px;color:var(--ink)}
-.theme b{font:400 30px/1.05 var(--disp)}
-.vrow b{font:400 20px/1 var(--disp)}
-/* scores */
-.scores{padding:8px}
-.srow{border:2px solid transparent}
-.srow.cur{background:var(--yel);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-.sinfo b{font:400 19px/1 var(--disp)}
-.srow strong{font:400 28px/1 var(--disp);color:var(--ink)}
-.voi{background:var(--ink);color:var(--paper);border-radius:99px;padding:1px 7px;font:800 12px var(--font);font-style:normal}
-.ticker{color:var(--mut)}
-/* podium */
-.end{text-align:center}
-.pod b{font:400 18px/1 var(--disp);color:var(--ink)}
-.pod .pts{font:400 24px/1 var(--disp);color:var(--ink)}
-.pod .block{background:var(--tc);border:3px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 0 -10px 0 #0002;font:400 34px/1 var(--disp);color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
-.podium{position:relative;padding-bottom:12px}
-.podium::after{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:12px;background:var(--paper2);border:3px solid var(--ink);border-radius:6px;box-shadow:0 4px 0 var(--ink)}
-.crown{color:var(--yel)}
-/* the card */
-#modal{background:#140c07e6}
-.card{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink),0 30px 60px #000a}
-.card::before{display:none}
-.cband{margin:0 -16px 16px;padding:12px 16px;border-bottom:4px solid var(--ink);font:400 22px/1 var(--disp);background:var(--paper2);color:var(--ink)}
-.card.k3 .cband{background:var(--k3)}.card.k4 .cband{background:var(--k4)}.card.k5 .cband{background:var(--k5)}.card.k6 .cband{background:var(--k6);color:var(--paper)}
-.cband.sur,.card.sur .cband{background:var(--pink);color:var(--paper)}
-.word{background:var(--paper2);border:3px dashed var(--ink);color:var(--ink)}
-.word span{font:400 22px/1 var(--disp)}
-.word.show{background:var(--paper);border:3px solid var(--ink);color:var(--ink);box-shadow:0 4px 0 var(--ink)}
-.word.show b{font:400 clamp(38px,11vw,52px)/1 var(--disp)}
-.word.show small{color:var(--inkm)}
-.tb{height:14px;background:var(--paper2);border:3px solid var(--ink);box-sizing:content-box}
-.tb i{background:var(--teal);box-shadow:none;border-radius:0}
-.tw.low .tb i,.tw.out .tb i{background:var(--red);box-shadow:none}
-.tn{font:400 34px/1 var(--disp);color:var(--ink)}
-.tw.low .tn,.tw.out .tn{color:var(--red)}
-.timer.big .tn{font-size:clamp(100px,32vw,160px)}
-.surhead h2{font:400 clamp(36px,10vw,48px)/1 var(--disp);color:var(--pink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
-.surhead p{color:var(--inkm)}.surhead p b{color:var(--ink)}
-.boltbig{color:var(--yel)}
-.drw li{background:var(--paper2);border:2px solid var(--ink);box-shadow:inset 6px 0 0 var(--tc)}
-.drw li.me{box-shadow:inset 6px 0 0 var(--tc),0 0 0 3px var(--yel)}
-.tn321{font:400 160px/1 var(--disp);background:none;color:var(--yel);-webkit-text-fill-color:var(--yel);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
-.waitd b{font:400 24px/1 var(--disp)}
-.finhead{font:400 18px/1.1 var(--disp)}
-.rules li b{font:400 22px/1 var(--disp)}
-.rules li.c3,.rules li.c4,.rules li.c5,.rules li.c6{color:var(--ink)}
-.rules li.c3 b{color:#b8860b}.rules li.c4 b{color:var(--k4)}.rules li.c5 b{color:var(--k5)}.rules li.c6 b{color:var(--k6)}
-.pile i{background:var(--ink);color:var(--paper)}
-.toast{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:800}
-@media(prefers-reduced-motion:reduce){.arc .bc{transition:none}}
-.cast{overflow:hidden;margin:0;padding:0;height:192px}
-#app:has(.home) header.top .logo{visibility:hidden}
-.cband>span,.cband>span:first-child{color:inherit!important}
-/* coins: a solid edge that shows when the coin is side-on, lifted clear of the tile so the turn never cuts it */
+.home .merow{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px;gap:14px}
+.bigav{position:relative;flex:none;border:0;padding:0;background:none;cursor:pointer;animation:none;border-radius:22%}
+.bigav .av{width:84px;height:84px;border:3px solid var(--ink);border-radius:22%}
+.bigav .edit{position:absolute;right:-7px;bottom:-7px;width:30px;height:30px;border-radius:50%;background:var(--yel);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink)}
+.bigav:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.home .in{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:400 26px/1 var(--disp);min-height:60px}
+.home .in::placeholder{color:#8a7658;font:700 20px Nunito,sans-serif}
+.home .merow .in{box-shadow:none}
+.home .in.code{font-size:24px;letter-spacing:.08em}
+.home .btn{font:400 22px/1.05 var(--disp);border:3px solid var(--ink);color:var(--ink);background:var(--paper);box-shadow:0 6px 0 var(--ink);text-shadow:none}
+.home .btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.home .btn.prim{background:var(--red);color:var(--paper)}
+.home .btn.sec{background:var(--teal);color:var(--ink)}
+.home .btn.ghost{min-height:52px;font-size:20px}
+.home .duo2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.home .one{display:grid}
+.home .resume{background:var(--yel);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.home .resume b{font:400 20px/1 var(--disp)}.home .resume span{color:#5a4410}
+.fsnote{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--yel);color:var(--ink);font:800 13px/1.2 Nunito,sans-serif;text-align:left;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.fsnote svg{flex:none}
+/* the portrait picker opens only when your portrait is tapped */
+.card.avpick{width:min(560px,100%)}
+.avpick .lpgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.avpick .pick .av{width:100%;height:auto;aspect-ratio:1}
+/* ---------- online room: the room code is a small breathing button that invites ---------- */
+.roomcard{container-type:inline-size}
+.codebig{appearance:none;border:0;cursor:pointer;max-width:100%;padding:6px 16px;border-radius:18px;font-size:clamp(30px,13cqw,64px);letter-spacing:.04em;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--line);animation:breathe 3.4s ease-in-out infinite}
+.codebig:active{transform:scale(.97)}
+.codebig:focus-visible{outline:2px solid var(--c1);outline-offset:3px}
+@keyframes breathe{50%{transform:scale(1.035)}}
+/* ---------- the board: current look, no table and no printed board ---------- */
 .cnf .ed{position:absolute;left:50%;top:3%;bottom:3%;width:6px;margin-left:-3px;border-radius:3px;transform:rotateY(90deg)}
 .cnb{transform:translateY(-24%)}
+/* the number of steps sits on the square itself, in a corner the coin and the pawn leave free, and the square rings in its category colour */
+.sq.hi .chip{left:9%;bottom:9%;top:auto;margin:0;transform:none;padding:.06em .32em;min-width:1.4em;justify-content:center;border-radius:.4em;font-size:calc(100cqw / var(--cols) * .28);box-shadow:0 2px 0 #0008;z-index:3}
+.sq.hi .chip svg{display:none}
+.chip.c5{background:var(--k5)}.chip.c6{background:var(--k6)}
+.sq.hi:has(.chip.c3) .tile{box-shadow:inset 0 0 0 3px var(--k3),0 5px 0 var(--k-0a0b11)}
+.sq.hi:has(.chip.c4) .tile{box-shadow:inset 0 0 0 3px var(--k4),0 5px 0 var(--k-0a0b11)}
+.sq.hi:has(.chip.c5) .tile{box-shadow:inset 0 0 0 3px var(--k5),0 5px 0 var(--k-0a0b11)}
+.sq.hi:has(.chip.c6) .tile{box-shadow:inset 0 0 0 3px var(--k6),0 5px 0 var(--k-0a0b11)}
+.sq.hi:has(.chip.fr) .tile{box-shadow:inset 0 0 0 3px var(--k-fff6fa),0 5px 0 var(--k-0a0b11)}
+/* ---------- the turn panel: the legend of steps ---------- */
+.leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.lg{display:grid;justify-items:center;gap:4px;text-align:center}
+.lg b{width:36px;height:36px;border-radius:50%;background:var(--c);display:grid;place-items:center;font:900 19px/1 var(--font);color:var(--k-0b0c12)}
+.lg span{font:600 13px/1.1 var(--font);color:var(--mut)}
 .chg{width:100%;margin:-4px 0 12px}
-/* home: one column, no board */
-.home{grid-template-columns:minmax(0,460px);justify-content:center;align-items:start}
-.home .me{gap:12px}
-.avgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.home .btn.ghost{min-height:48px;font-size:18px}
-.home .duo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-@media(max-height:760px){.vgtitle .lt{font-size:clamp(52px,14vh,76px)}.cast{height:152px}}
-/* phone and small tablet, upright: the game is one screen, nothing scrolls */
-@media(max-width:900px){
- html:has(.game),html:has(.game) body{height:100%;overflow:hidden}
- #app:has(.game){height:100dvh;display:flex;flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
- #app:has(.game) header.top{margin-bottom:6px;flex:none}
- #app:has(.game) .ib{width:38px;height:38px}
- .game{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:stretch}
- .game .side{display:contents}
- .game .scores{order:1;flex:none}
- .game .bcol{order:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:visible}
- .game .turn{order:3;flex:none}
- .game .ticker{display:none}
- .game .stage{width:var(--fitw,100%);flex:none;padding-top:clamp(18px,6vw,40px)}
- /* standings as a strip of chips */
- .scores{display:flex;gap:6px;padding:0;background:none;border:0;box-shadow:none}
- .srow{flex:1 1 0;display:flex;align-items:center;gap:4px;padding:3px 6px 3px 2px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
- .srow>svg{width:26px;height:26px;flex:none}
- .srow .sinfo{flex:1;min-width:0}
- .srow .sinfo b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
- .srow .faces,.srow .stack,.srow .voi{display:none}
- .srow strong{font-size:18px;min-width:0}
- .srow.cur{transform:translateY(-2px)}
- .scores:has(.srow:nth-child(4)) .sinfo{display:none}
- .scores:has(.srow:nth-child(4)) .srow{justify-content:center}
- /* the turn panel says only what matters now */
- .turn{padding:14px 12px 10px}
- .turn .thead{margin-bottom:6px}
- .turn .thead>svg{width:32px;height:32px}
- .turn .thead b{font-size:21px}
- .pickhint{padding:8px 12px;font-size:15px}
- .leg{margin-top:8px}
- .lg b{width:34px;height:34px;font-size:19px}
- .lg span{font-size:13px}
- .timer{margin-bottom:6px}
- .theme b{font-size:24px}
- .podium .ppawn svg{max-height:60px}
-}
-/* phone held sideways: board on the left, the rest on the right, still one screen */
-@media(max-width:900px) and (orientation:landscape) and (max-height:520px){
- #app:has(.game) header.top{position:absolute;right:max(8px,env(safe-area-inset-right));top:6px;margin:0;z-index:5}
- #app:has(.game) header.top .logo{display:none}
- .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-top:2px}
- .game .bcol{grid-column:1;grid-row:1/3}
- .game .scores{grid-column:2;grid-row:1;margin-top:46px;flex-wrap:wrap}
- .game .turn{grid-column:2;grid-row:2;align-self:start;overflow:auto;max-height:100%}
- .srow{flex:1 1 40%}
-}
-.avgrid .pick{padding:2px}
-.avgrid .av{width:100%;height:auto;aspect-ratio:1}
-@media(max-width:900px){
- .home .vgtitle .lt{font-size:clamp(50px,min(16vw,9.5vh),80px)}
- .home .vgtitle small{margin-top:10px;font-size:14px}
- .home .cast{height:clamp(128px,17vh,172px)}
- .home .merow{padding:8px}
- .home .bigav .av{width:64px;height:64px}
- .home .btn.big{min-height:54px}
- .home .me{gap:10px}
- #app:has(.home) header.top{margin-bottom:0}
-}
-@media(max-width:900px) and (max-height:700px) and (orientation:portrait){.home .cast{display:none}.home .vgtitle .lt{font-size:52px}.home .vgtitle small{display:none}}
-/* the word is a real card: its back in the category colour, it turns over when tapped */
+/* ---------- the word is a card that turns over ---------- */
 .card.k3{--kc:var(--k3)}.card.k4{--kc:var(--k4)}.card.k5{--kc:var(--k5)}.card.k6{--kc:var(--k6)}
 .word{transform-origin:50% 50%;backface-visibility:hidden}
-.word:not(.show){min-height:150px;border:3px solid var(--ink);border-style:solid;background:repeating-linear-gradient(45deg,#ffffff22 0 10px,#0000 10px 20px),var(--kc,var(--paper2));box-shadow:0 5px 0 var(--ink);color:var(--ink)}
-.word:not(.show) .seal{width:96px;height:96px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-content:center;justify-items:center;gap:4px}
-.word:not(.show) .seal b{font:400 15px/1 var(--disp)}
-.word:not(.show)>span:not(.seal){font:400 22px/1 var(--disp);color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
-.word:not(.show) small{color:var(--ink);font-weight:800}
-.card.k6 .word:not(.show) small{color:var(--paper)}
+.word:not(.show){min-height:150px;background:color-mix(in srgb,var(--kc,var(--k-fff6fa)) 14%,var(--s2));border:1.5px dashed color-mix(in srgb,var(--kc,var(--k-fff6fa)) 65%,transparent)}
+.word:not(.show) .seal{width:84px;height:84px;border-radius:50%;background:var(--s1);border:2px solid var(--kc,var(--line));color:var(--kc,var(--tx));display:grid;place-content:center;justify-items:center;gap:4px}
+.word:not(.show) .seal b{font:800 13px/1 var(--font);color:var(--tx)}
 .word.show{animation:none;min-height:150px}
-/* ---- lighter on phones: no filters on moving pawns, only the pawn whose turn it is keeps its idle, resting coins are flat ---- */
+/* ---------- challenge for everyone: the teams on the side ---------- */
+.card.sur{width:min(780px,100%)}
+@media(min-width:600px){
+ .card.sur .afterg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:16px;align-items:start}
+ .card.sur .afterg>*{grid-column:2}
+ .card.sur .afterg>.word,.card.sur .afterg>.timer:first-of-type{grid-column:1}
+ .card.sur .afterg>.timer.big{grid-column:1/-1}
+ .card.sur .afterg .who{grid-template-columns:minmax(0,1fr);grid-row:1/span 2}
+ .card.sur:has(.surhead) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:16px;align-items:center}
+ .card.sur>.cband,.card.sur>.cd321,.card.sur>.afterg{grid-column:1/-1}
+ .card.sur>.surhead{grid-column:1;grid-row:2/span 2}
+ .card.sur>.drw,.card.sur>.btn,.card.sur>.hint{grid-column:2}
+}
+/* ---------- the end: only the podium ---------- */
+.game.over{display:grid;place-items:center;min-height:calc(100dvh - 90px)}
+.game.over .turn.end{width:min(760px,100%);background:transparent;border:0;padding:0;text-align:center;overflow:visible}
+.game.over .turn::before{display:none}
+.wint{display:flex;align-items:center;justify-content:center;gap:10px;font:900 clamp(28px,5vw,44px)/1.05 var(--font);margin:0 0 18px;letter-spacing:-.02em}
+.wint svg{color:var(--c1)}
+.game.over .podium{gap:14px;margin:0 0 18px}
+.game.over .pod b{font-size:18px}.game.over .pod .pts{font-size:30px}
+.game.over .pod.p1 .block{height:150px}.game.over .pod.p2 .block{height:110px}.game.over .pod.p3 .block{height:80px}
+.game.over .pod .block{font-size:40px}
+.game.over .ppawn svg{width:96px;height:auto}.game.over .pod.p1 .ppawn svg{width:128px}
+.endbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.endbtns .btn{width:auto;min-width:220px}
+/* ---------- lighter on phones ---------- */
 .pwn svg,.stand svg,.body svg{filter:none}
 .pwn:not(.cur) .body{animation:none}
 .board:not(.spin) .cnf .sl,.board:not(.spin) .cnf .ed,.board:not(.spin) .cnf .bk{display:none}
-.board::before{box-shadow:0 7px 0 var(--ink)}
-.sq.occ .tile{box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}
-/* ---- the instructions close with ✕, with "Ho capito", by tapping outside or with Esc ---- */
-.card.help .cband{position:sticky;top:-1px;z-index:2}
+/* ---------- instructions close with the X, Ho capito, a tap outside or Esc ---------- */
+.card.help .cband,.card.avpick .cband{position:sticky;top:-1px;z-index:2;background:var(--s1)}
 .ib.hx{width:44px;height:44px;flex:none}
 .hok{margin-top:14px}
-/* ---- landscape only: an upright phone or tablet is asked to turn ---- */
-.rot{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:repeating-linear-gradient(92deg,#ffffff06 0 2px,#0000 2px 14px),linear-gradient(170deg,var(--wood),var(--wood2));color:var(--paper)}
-.rot b{font:400 34px/1.05 var(--disp);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
-.rot small{font:800 16px var(--font);color:var(--mut)}
-.rph{width:70px;height:120px;border:5px solid var(--ink);border-radius:16px;background:var(--paper);box-shadow:0 6px 0 var(--ink);position:relative;animation:rph 2.4s cubic-bezier(.5,0,.3,1) infinite;margin-bottom:12px}
-.rph i{position:absolute;left:50%;bottom:8px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:var(--ink)}
+.rules .disc{width:26px;height:26px;flex:none}
+/* ---------- landscape only: an upright phone or tablet is asked to turn ---------- */
+.rot{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:radial-gradient(900px 600px at 70% -10%,var(--k-1a1d33),transparent 60%),var(--bg);color:var(--tx)}
+.rot b{font:900 32px/1.05 var(--font)}
+.rot small{font:600 16px var(--font);color:var(--mut)}
+.rph{width:70px;height:120px;border:4px solid var(--tx);border-radius:16px;position:relative;animation:rph 2.4s cubic-bezier(.5,0,.3,1) infinite;margin-bottom:12px}
+.rph i{position:absolute;left:50%;bottom:8px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:var(--tx)}
 @keyframes rph{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media(orientation:portrait) and (pointer:coarse){.rot{display:flex}#app,#modal{visibility:hidden}}
-@media(prefers-reduced-motion:reduce){.rph{animation:none;transform:rotate(-90deg)}}
-/* ---- phone held sideways: every screen fits ---- */
+@media(prefers-reduced-motion:reduce){.rph,.codebig{animation:none}.rph{transform:rotate(-90deg)}}
+/* ---------- phone held sideways: one screen, nothing scrolls ---------- */
 @media(orientation:landscape) and (max-height:520px){
- #app{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ :root{--tilt:0deg}
+ #app{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
  header.top{margin-bottom:6px}
- .ib{width:36px;height:36px;border-radius:11px}
- .btn{min-height:44px;font-size:18px}.btn.big{min-height:46px;font-size:20px}
- .in{min-height:42px;padding:8px 12px;font-size:16px}
- /* home: logo and coins on the left, you and the buttons on the right */
+ .ib{width:34px;height:34px;border-radius:11px}.ib svg{width:17px;height:17px}
+ .btn{min-height:40px;font-size:16px;padding:6px 14px}.btn.big{min-height:42px;font-size:17px}.btn.sm{min-height:34px;font-size:15px}
+ .in{min-height:38px;padding:6px 10px;font-size:15px}
+ .panel{padding:10px;border-radius:16px}
+ /* home: logo and coins left, you and the buttons right; the icons top left */
+ #app:has(.home){height:100dvh;overflow:hidden}
  #app:has(.home) header.top{position:absolute;left:max(10px,env(safe-area-inset-left));top:8px;margin:0;z-index:3}
  .home{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 12px)}
- .home .me{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:18px;row-gap:8px;align-content:center;height:100%;max-width:900px;margin:0 auto;width:100%}
+ .home .me{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:18px;row-gap:9px;align-content:center;height:100%;max-width:900px;margin:0 auto;width:100%}
  .home .me>*{grid-column:2}
  .home .vgtitle{grid-column:1;grid-row:1/4;align-self:end;margin:0}
  .home .cast{grid-column:1;grid-row:4/9;align-self:start;height:min(150px,36vh)}
- #app:has(.home){height:100dvh;overflow:hidden}
- .home .vgtitle .lt{font-size:clamp(44px,15vh,72px)}
- .home .vgtitle small{font-size:13px;margin-top:8px}
- .home .merow{padding:6px}
- .home .bigav .av{width:44px;height:44px}
- .avgrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
- .home .btn.big{min-height:46px}
- .home .btn.ghost{min-height:42px;font-size:16px}
- .resume{padding:6px 10px;margin:0}
- /* game */
+ .home .vgtitle .lt{font-size:clamp(36px,13vh,62px);-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
+ .home .vgtitle small{font-size:12px;padding:3px 10px;margin-top:6px}
+ .arc .bc{width:50px;height:50px;margin:-25px 0 0 -25px}
+ .home .merow{padding:7px;gap:12px}
+ .bigav .av{width:clamp(48px,15vh,64px);height:clamp(48px,15vh,64px)}
+ .bigav .edit{width:24px;height:24px}
+ .home .in{min-height:48px;font-size:22px}
+ .home .btn{font-size:18px;box-shadow:0 4px 0 var(--ink)}
+ .home .btn.big{min-height:44px}.home .btn.ghost{min-height:42px;font-size:17px}
+ .home .in.code{min-height:44px;font-size:19px}
+ .home .resume{padding:6px 10px;margin:0}
+ .avpick .lpgrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+ /* game: the board left, standings and turn right */
  html:has(.game),html:has(.game) body{height:100%;overflow:hidden}
  #app:has(.game){height:100dvh;overflow:hidden;position:relative}
- #app:has(.game) header.top{position:absolute;right:max(10px,env(safe-area-inset-right));top:6px;margin:0;z-index:5}
+ #app:has(.game) header.top{position:absolute;right:max(8px,env(safe-area-inset-right));top:4px;margin:0;z-index:5}
  #app:has(.game) header.top .logo,#app:has(.game) .rchip{display:none}
- .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(236px,30%);grid-template-rows:auto minmax(0,1fr);gap:8px;height:100%;align-items:stretch}
+ .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(206px,27%);grid-template-rows:auto minmax(0,1fr);gap:6px;height:100%;align-items:stretch}
  .game .side{display:contents}
  .game .bcol{grid-column:1;grid-row:1/3;min-height:0;display:flex;align-items:center;justify-content:center}
- .game .stage{width:var(--fitw,100%);flex:none;padding-top:clamp(14px,4vh,28px)}
- .game .scores{grid-column:2;grid-row:1;margin-top:42px;display:flex;flex-wrap:wrap;gap:5px;padding:0;background:none;border:0;box-shadow:none}
- .game .turn{grid-column:2;grid-row:2;align-self:start;max-height:100%;overflow:auto;padding:12px 10px 8px}
- .game .ticker{display:none}
- .srow{flex:1 1 30%;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;background:var(--paper);border:2px solid var(--ink);border-radius:11px;box-shadow:0 3px 0 var(--ink)}
- .srow>svg{width:24px;height:24px;flex:none}
- .srow .sinfo{flex:1;min-width:0}
- .srow .sinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
- .srow .faces,.srow .stack,.srow .voi{display:none}
- .srow strong{font-size:16px;min-width:0}
- .scores:has(.srow:nth-child(4)) .sinfo{display:none}
- .turn .thead{margin-bottom:4px}.turn .thead>svg{width:28px;height:28px}.turn .thead b{font-size:19px}
- .duo{font-size:13px}
- .pickhint{padding:6px 10px;font-size:14px}
- .leg{margin-top:6px}.lg b{width:30px;height:30px;font-size:17px;border-width:2px}.lg span{font-size:12px}
- .timer{margin-bottom:4px}.tn{font-size:28px}
- .theme b{font-size:20px}
- .podium{margin:0 0 8px}.pod .block{max-height:60px}
- /* lobby and set-up: the lists scroll inside, the page does not */
- html:has(.lobby),html:has(.lobby) body{height:100%;overflow:hidden}
- #app:has(.lobby){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
- .lobby{flex:1;min-height:0;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
- .lobby>*{max-height:100%;overflow:auto}
- .lobby.one{grid-template-columns:minmax(0,860px)}
- .roomcard{padding:12px;gap:8px}.codebig{font-size:46px}
- .local{gap:8px;padding:10px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}
- .lrows{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;padding:2px 2px 6px}
- .local>.btn{flex:none}
- .lobby.one{height:100%}
- .lteam{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);padding:6px}
- .lteam>.pick{width:52px}.lp{grid-column:auto}
- /* the card: the word on the left, time and buttons on the right */
- #modal{padding:8px}
- .card{max-height:calc(100dvh - 16px);overflow:auto;padding:0 14px 12px}
- .card.k3,.card.k4,.card.k5,.card.k6{width:min(780px,96vw);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense;align-content:start}
- .card.k3>*,.card.k4>*,.card.k5>*,.card.k6>*{grid-column:1/-1}
- .card .cband{margin-bottom:10px;padding:8px 14px}
- .card:not(.guesser) .duo.big{grid-column:1;margin:0 0 8px}
- .card:not(.guesser) .word{grid-column:1;grid-row:span 4;margin:0;min-height:0;height:100%}
- .card:not(.guesser) .chg,.card:not(.guesser) .timer,.card:not(.guesser) .res,.card:not(.guesser) .finhead{grid-column:2}
- .card .chg{margin:0 0 10px}
- .card .res{align-self:end}
- .word.show b{font-size:clamp(30px,8vh,46px)}
- .word:not(.show) .seal{width:76px;height:76px}
- .timer.big .tn{font-size:clamp(64px,24vh,110px)}
- .card.sur{width:min(780px,96vw)}
- .surhead{padding:0 0 6px}.surhead h2{font-size:30px;margin:0}.boltbig{display:none}
- .drw{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:10px}
- .afterg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense}
- .afterg>*{grid-column:2}.afterg>.word{grid-column:1;grid-row:span 3;margin:0}
- .afterg>.timer.big{grid-column:1/-1}
- .tn321{font-size:110px}
- .card.help{width:min(880px,96vw)}
- .rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
- .lpgrid{grid-template-columns:repeat(7,minmax(0,1fr))}
-}
-
-.lrows{display:grid;gap:12px}
-.rules .disc{width:26px;height:26px;flex:none}
-/* ===== phones held sideways: smaller everything, and a flat board seen from above (far lighter than the tilted 3D one) ===== */
-@media(orientation:landscape) and (max-height:520px){
- :root{--tilt:0deg}
  .stage{perspective:none}
  .board{transform:none;transform-style:flat;margin-top:0}
- .board::before,.board::after{transform:none}
  .sq,.cn,.cns,.cnk,.cnz,.cnb,.pwn{transform-style:flat}
- .cn{top:50%;width:66%;transform:translate(-50%,-50%)}
+ .cn{top:50%;width:62%;transform:translate(-50%,-50%)}
  .cns{transform:none}
  .cnb,.sq.occ .cnb{transform:none;animation:none}
  .cshd{display:none}
  .sq.occ .cnk{transform:translate(28%,-62%) scale(.62)}
- .tile{box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 var(--ink)}
+ .tile{box-shadow:0 3px 0 var(--k-0a0b11),inset 0 1px 0 var(--k-ffffff12)}
+ .sq.occ .tile{box-shadow:0 3px 0 var(--k-0a0b11)}
  .pwn{width:calc(100% / var(--cols) * 1.25);transform:translate(-50%,-84%) scale(var(--sc))}
- .game .stage{padding-top:calc(var(--fitw,100%) / var(--cols) * .55)}
- #app{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
- .ib{width:32px;height:32px;border-radius:10px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
- .ib svg{width:17px;height:17px}
- .ib.hx{width:36px;height:36px}
- .btn{min-height:38px;font-size:16px;padding:6px 14px;border-width:2px;box-shadow:0 4px 0 var(--ink)}
- .btn.big{min-height:40px;font-size:17px}
- .btn.sm{min-height:34px;font-size:15px}
- .in{min-height:36px;padding:6px 10px;font-size:15px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
- .in.code{font-size:18px}
- .panel{border-width:2px;box-shadow:0 4px 0 var(--ink);border-radius:14px}
- /* home */
- .home .me{row-gap:6px;column-gap:14px}
- .home .vgtitle .lt{font-size:clamp(34px,12.5vh,58px);-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
- .home .vgtitle small{font-size:12px;padding:3px 10px;margin-top:6px}
- .home .cast{height:min(118px,30vh)}
- .arc .bc{width:48px;height:48px;margin:-24px 0 0 -24px}
- .home .merow{padding:5px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
- .home .bigav .av{width:36px;height:36px}
- .avgrid{gap:3px}.avgrid .pick{border-width:2px;box-shadow:0 2px 0 var(--ink);border-radius:10px}
- .home .btn.big{min-height:40px}.home .btn.ghost{min-height:36px;font-size:15px}
- /* game */
- .game{grid-template-columns:minmax(0,1fr) minmax(206px,27%);gap:6px}
- .game .scores{margin-top:36px;gap:4px}
- .srow{padding:1px 5px 1px 1px;border-radius:9px;box-shadow:0 2px 0 var(--ink)}
- .srow>svg{width:20px;height:20px}
- .srow .sinfo b{font-size:12px}.srow strong{font-size:14px}
- .game .turn{padding:10px 8px 6px}
- .turn::before{height:6px;border-bottom-width:2px}
- .turn .thead>svg{width:22px;height:22px}.turn .thead b{font-size:16px}
+ .game .stage{width:var(--fitw,100%);flex:none;padding:calc(var(--fitw,100%) / var(--cols) * .55) 0 4px}
+ .game .scores{grid-column:2;grid-row:1;margin-top:38px;display:flex;flex-wrap:wrap;gap:4px;padding:0;background:none;border:0}
+ .game .turn{grid-column:2;grid-row:2;align-self:start;max-height:100%;overflow:auto;padding:10px 8px 6px}
+ .game .ticker{display:none}
+ .srow{flex:1 1 30%;display:flex;align-items:center;gap:3px;padding:2px 6px 2px 2px;background:var(--s1);border:1px solid var(--line);border-radius:10px}
+ .srow.cur{background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--tc)}
+ .srow>svg{width:20px;height:20px;flex:none}
+ .srow .sinfo{flex:1;min-width:0}
+ .srow .sinfo b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ .srow .faces,.srow .stack,.srow .voi{display:none}
+ .srow strong{font-size:15px;min-width:0}
+ .scores:has(.srow:nth-child(4)) .sinfo{display:none}
+ .turn .thead{margin-bottom:4px}.turn .thead>svg{width:24px;height:24px}.turn .thead b{font-size:16px}
  .duo{font-size:12px}.duo .av{width:18px;height:18px}
- .pickhint{padding:4px 8px;font-size:12px;border-width:2px;gap:6px}.pickhint svg{width:16px;height:16px}
- .leg{gap:3px;margin-top:5px}.lg{gap:3px}.lg b{width:24px;height:24px;font-size:14px}.lg span{font-size:10.5px}
- .tn{font-size:22px}.tb{height:10px;border-width:2px}
+ .pickhint{padding:5px 8px;font-size:12px;gap:6px}.pickhint svg{width:16px;height:16px}
+ .leg{gap:3px;margin-top:6px}.lg{gap:3px}.lg b{width:26px;height:26px;font-size:14px}.lg span{font-size:10.5px}
+ .timer{margin-bottom:4px}.tn{font-size:22px}
  .theme{padding:4px 8px}.theme b{font-size:17px}
- .vrow b{font-size:15px}.cbtn svg{width:32px;height:32px}
- .pod b{font-size:14px}.pod .pts{font-size:18px}.ppawn svg{max-height:44px}.pod .block{max-height:44px;font-size:24px}
- /* card */
- .card{border-width:3px;box-shadow:0 5px 0 var(--ink),0 20px 40px #000a;border-radius:16px;padding:0 10px 8px}
- .card .cband{margin:0 -10px 8px;padding:5px 10px;font-size:17px;border-bottom-width:3px}
- .card.k3,.card.k4,.card.k5,.card.k6,.card.sur{width:min(640px,94vw);column-gap:10px}
- .duo.big{font-size:13px}.duo.big .av{width:26px;height:26px}
- .word{padding:8px;border-width:2px}
- .word.show b{font-size:clamp(22px,7.5vh,36px)}
- .word:not(.show) .seal{width:52px;height:52px;border-width:2px}.word:not(.show) .seal svg{width:18px;height:18px}.word:not(.show) .seal b{font-size:11px}
+ .vrow b{font-size:15px}
+ /* the end: the podium alone */
+ .game.over{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;height:100%;min-height:0}
+ .game.over .turn.end{grid-column:1;grid-row:1;max-height:100%;overflow:visible;align-self:center;padding:0}
+ #app:has(.game.over) header.top .logo{display:none}
+ .wint{font-size:clamp(22px,7vh,34px);margin:0 0 8px}
+ .game.over .podium{margin:0 0 8px}
+ .game.over .pod.p1 .block{height:min(90px,20vh)}.game.over .pod.p2 .block{height:min(66px,15vh)}.game.over .pod.p3 .block{height:min(48px,11vh)}
+ .game.over .ppawn svg{width:min(70px,16vh)}.game.over .pod.p1 .ppawn svg{width:min(92px,21vh)}
+ .game.over .pod .block{font-size:24px}.game.over .pod .pts{font-size:20px}.game.over .pod b{font-size:14px}
+ .endbtns .btn{min-width:180px}
+ /* room and set-up: lists scroll inside, the page does not */
+ html:has(.lobby),html:has(.lobby) body{height:100%;overflow:hidden}
+ #app:has(.lobby){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .lobby{flex:1;min-height:0;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+ .lobby>*{max-height:100%;overflow:auto}
+ .lobby.one{grid-template-columns:minmax(0,860px);height:100%}
+ .roomcard{padding:10px;gap:6px}
+ .local{gap:8px;padding:10px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}
+ .lrows{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;padding:2px 2px 6px}
+ .local>.btn{flex:none}
+ .lteam{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:5px}
+ .lteam>.pick{width:44px}.lp{grid-column:auto}
+ .seg button{width:36px;height:36px;font-size:17px}
+ /* cards: the word left, time and buttons right */
+ #modal{padding:8px}
+ .card{max-height:calc(100dvh - 16px);overflow:auto;padding:0 12px 10px;border-radius:18px}
+ .cband{margin:0 -12px 8px;padding:7px 12px}
+ .card.k3,.card.k4,.card.k5,.card.k6{width:min(680px,94vw);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:12px;grid-auto-flow:row dense;align-content:start}
+ .card.k3>*,.card.k4>*,.card.k5>*,.card.k6>*{grid-column:1/-1}
+ .card:not(.guesser) .duo.big{grid-column:1;margin:0 0 6px;font-size:13px}
+ .card:not(.guesser) .word{grid-column:1;grid-row:span 4;margin:0;min-height:0;height:100%}
+ .card:not(.guesser) .chg,.card:not(.guesser) .timer,.card:not(.guesser) .res,.card:not(.guesser) .finhead{grid-column:2}
+ .card .chg{margin:0 0 6px;min-height:34px;font-size:14px}
+ .card .res{align-self:end}
+ .word{padding:8px}
+ .word.show b{font-size:clamp(22px,7.5vh,38px)}
+ .word:not(.show) .seal{width:56px;height:56px}.word:not(.show) .seal svg{width:18px;height:18px}.word:not(.show) .seal b{font-size:11px}
  .word:not(.show)>span:not(.seal){font-size:16px}
  .word small{font-size:11px}
- .card .chg{margin:0 0 6px;min-height:32px;font-size:13px}
- .res{grid-template-columns:minmax(0,1fr) 52px;gap:6px}
- .timer.big .tn{font-size:clamp(48px,20vh,84px)}
- .surhead h2{font-size:24px}.surhead p{font-size:13px}
- .drw li{padding:4px 6px}.drw{gap:4px;margin-bottom:6px}
- .tn321{font-size:84px}
- .card.help{width:min(760px,94vw)}.rules li{font-size:13px;padding:6px 8px}
- /* set-up and room */
- .seg button{width:34px;height:34px;font-size:17px;border-width:2px}
- .lteam{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px;padding:4px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
- .lteam>.pick{width:42px}.lteam .pick{border-width:2px;padding:1px}.lteam .pick svg,.lteam .pick img{width:30px;height:30px}
- .lp{gap:4px}.lp .in{min-height:32px}
- .codebig{font-size:34px}.team .tpawn svg{width:34px;height:34px}.tname{font-size:18px}.team{grid-template-columns:54px minmax(0,1fr) auto}
-}
-/* very low screens, such as a phone with the browser bars showing */
-@media(orientation:landscape) and (max-height:350px){
- .home .vgtitle small{display:none}
- .home .cast{height:min(96px,28vh)}
- .avgrid .pick{border-radius:8px}
- .game .scores{margin-top:34px}
- .turn .thead{margin-bottom:2px}
- .lg span{display:none}
- .duo.big{display:none}
+ .res{grid-template-columns:minmax(0,1fr) 54px;gap:6px}
+ .timer.big .tn{font-size:clamp(48px,20vh,90px)}
+ .card.sur{width:min(680px,94vw)}
+ .card.sur .afterg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:12px}
+ .surhead{padding:0 0 6px}.surhead h2{font-size:26px;margin:0}.boltbig{display:none}.surhead p{font-size:13px}
+ .drw{gap:4px;margin-bottom:6px}.drw li{padding:4px 6px}
+ .tbtn{min-height:36px;font-size:14px}
+ .tn321{font-size:90px}
+ .card.help{width:min(760px,94vw)}
+ .rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}.rules li{font-size:13px}
+ .lpgrid{grid-template-columns:repeat(7,minmax(0,1fr))}
 }
 @media(orientation:landscape) and (max-height:360px){.home .cast{display:none}.home .vgtitle{grid-row:1/9;align-self:center}}
-.fsnote{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--yel);color:var(--ink);font:800 13px/1.2 var(--font);text-align:left;box-shadow:0 3px 0 var(--ink);cursor:pointer}
-.fsnote svg{flex:none}
+@media(orientation:landscape) and (max-height:350px){
+ .home .vgtitle small{display:none}
+ .game .scores{margin-top:36px}
+ .turn .thead{margin-bottom:2px}
+ .lg span{display:none}
+ .card:not(.guesser) .duo.big{display:none}
+}
+/* ---------- desktop and tablet: the same layout as before, with the legend and the podium ---------- */
+@media(min-height:521px){.lrows{display:grid;gap:16px}}
 </style>
 </head>
 <body>
@@ -1258,7 +1061,7 @@ let mode=store.get('vg5-mode','home');
 const SAMPLE=[['Razzi',6,'Anna',0,'Luca',5],['Dinosauri',0,'Marta',4,'Paolo',9],['Ciambelle',7,'Giulia',2,'Sara',1],['Paperelle',5,'Marco',8,'Elena',3],['Folletti',1,'Chiara',10,'Davide',6],['Fantasmi',3,'Ilaria',11,'Franco',7]];
 let LS=store.get('vg7-ls',null)||{n:3,T:SAMPLE.map(x=>({n:x[0],k:x[1],p:[{n:x[2],a:x[3]},{n:x[4],a:x[5]}]}))};
 let LG=store.get('vg5-lg',null);
-let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,lpick=null,RESUME=null,instSheet=false;
+let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,avOpen=false,lpick=null,RESUME=null,instSheet=false;
 /* install: Android and desktop Chrome hand us a prompt to fire from our button; iPhone only allows Share, Add to Home Screen */
 const INST={ev:null,done:0,ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),android:/android/i.test(navigator.userAgent),inapp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok|Snapchat/i.test(navigator.userAgent)};
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1410,17 +1213,17 @@ function vInstall(){if(!instSheet)return'';
    :INST.android?[step('dots','Tocca il menu <b>⋮</b> in alto a destra di Chrome.'),step('dl','Scegli <b>Installa app</b> (o «Aggiungi a schermata Home»).'),step('check','Conferma: l\'icona compare tra le tue app.')]
    :[step('dl','Nella barra degli indirizzi tocca l\'icona di installazione, oppure apri il menu del browser.'),step('check','Scegli <b>Installa Visual Game</b> e conferma.')];
   return `<div class="card inst" data-key="inst"><div class="cband"><span>${icon('dl',18)} Installa Visual Game</span><button class="ib sm" data-act="instx" aria-label="Chiudi">${icon('cross',16)}</button></div><ol class="isteps">${steps.join('')}</ol></div>`}
+const vAvPick=()=>avOpen?`<div class="card avpick" data-key="avpick"><div class="cband"><span>Scegli il tuo ritratto</span><button class="ib hx" data-act="avx" aria-label="Chiudi">${icon('cross',18)}</button></div><div class="lpgrid avgrid" role="radiogroup" aria-label="Il tuo ritratto">${AVS.map((a,i)=>`<button class="pick${i==ME.av?' on':''}" data-act="av" data-v="${i}" role="radio" aria-checked="${i==ME.av}" aria-label="${a[0]}">${av(i,64)}</button>`).join('')}</div></div>`:'';
 function vHome(){
   const st=api===undefined?'<p class="hint">Collegamento…</p>':api===null?'<p class="warn">Il gioco online non si è caricato: controlla la connessione. Puoi giocare con un solo telefono.</p>':'';
   const dis=!api||joinBusy?'disabled':'';
   return `${vHeader()}<div class="home"><section class="me">
     ${RESUME?`<div class="resume"><div><b>Partita in corso</b><span>${RESUME.k=='online'?'Stanza #'+esc(RESUME.code):'Su un solo telefono'}</span></div><button class="btn sec sm" data-act="resume" ${RESUME.k=='online'&&!api?'disabled':''}>Riprendi</button><button class="ib sm" data-act="dismiss" aria-label="Lascia perdere">${icon('cross',16)}</button></div>`:''}
     <h1 class="vgtitle"><span class="lt">VISUAL<br><b>GAME</b></span><small>Disegna. Indovina. Ruba i dobloni.</small></h1><div class="cast" aria-hidden="true"><div class="arc">${['500','100','200','st','100','500','200','100','st','200','500','100'].map(c=>`<span class="bc"><span class="cnf">${coinThick(c)}</span><i class="spk"></i><i class="spk s2"></i><i class="spk s3"></i></span>`).join('')}</div></div>
-    <div class="merow"><span class="bigav">${av(ME.av,84)}</span><input class="in" id="nick" maxlength="14" placeholder="Il tuo nickname" value="${esc(ME.n)}" autocomplete="nickname" aria-label="Il tuo nickname"></div>
-    <div class="avgrid" role="radiogroup" aria-label="Il tuo personaggio">${AVS.map((a,i)=>`<button class="pick${i==ME.av?' on':''}" data-act="av" data-v="${i}" role="radio" aria-checked="${i==ME.av}" aria-label="${a[0]}" title="${a[0]}">${av(i,52)}</button>`).join('')}</div>
+    <div class="merow"><button class="bigav" data-act="avopen" aria-label="Cambia il tuo ritratto">${av(ME.av,84)}<i class="edit">${icon('pencil',14)}</i></button><input class="in" id="nick" maxlength="14" placeholder="Il tuo nickname" value="${esc(ME.n)}" autocomplete="nickname" aria-label="Il tuo nickname"></div>
     <button class="btn prim big" data-act="create" ${dis}>${icon('plus',20)} Crea stanza</button>
     <div class="joinrow"><input class="in code" id="code" maxlength="7" placeholder="#CODICE" value="${codeDraft?esc(codeDraft):code?'#'+esc(code):''}" aria-label="Codice della stanza" autocapitalize="characters" autocomplete="off"><button class="btn sec" data-act="join" ${dis}>Entra</button></div>
-    ${st}${!standalone()&&(INST.inapp||(INST.ios&&!document.documentElement.requestFullscreen))?`<button class="fsnote" data-act="install">${icon('dl',16)}<span>${INST.inapp?'Per giocare a schermo intero apri il link nel browser':'Su iPhone le barre spariscono solo dall\'app: tocca qui per installarla'}</span></button>`:''}<div class="${standalone()||INST.done?'':'duo2'}"><button class="btn ghost" data-act="local">${icon('phone',18)} Un telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa</button>`}</div></section></div>`;
+    ${st}${!standalone()&&(INST.inapp||(INST.ios&&!document.documentElement.requestFullscreen))?`<button class="fsnote" data-act="install">${icon('dl',16)}<span>${INST.inapp?'Per giocare a schermo intero apri il link nel browser':'Su iPhone le barre spariscono solo dall\'app: tocca qui per installarla'}</span></button>`:''}<div class="${standalone()||INST.done?'one':'duo2'}"><button class="btn ghost" data-act="local">${icon('phone',18)} Gioca da un solo telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa</button>`}</div></section></div>`;
 }
 function vLobby(){
   const ps=peersU(),ts=lobbyTeams(ps),mine=myTeamIn(ts),full=ts.filter(t=>t.m.length==2);
@@ -1431,7 +1234,7 @@ function vLobby(){
   const mem=m=>`<span class="mem${m.u==UID?' me':''}">${av(m.av,36)}<b>${esc(m.n)}</b>${m.h?icon('star',12):''}</span>`;
   const tl=ts.map(t=>{const inT=t.m.some(m=>m.u==UID);return `<div class="team${inT?' mine':''}" style="--tc:${PAWNS[t.k].c}" data-key="t-${esc(t.id)}"><span class="tpawn">${pawn(t.k,52)}</span><div class="tinfo"><b class="tname">${esc(t.n)}</b><div class="mems">${t.m.map(mem).join('')}${t.m.length<2?'<span class="slot">+</span>':''}</div></div>${t.m.length<2&&!mine?`<button class="btn sec sm" data-act="tjoin" data-v="${esc(t.id)}">Entra</button>`:inT?`<button class="ib" data-act="tleave" aria-label="Esci dalla squadra">${icon('exit',18)}</button>`:''}</div>`}).join('');
   return `${vHeader()}<div class="lobby">
-    <section class="panel roomcard"><span class="kick">Codice stanza</span><div class="codebig">#${esc(code)}</div><button class="btn sec" data-act="invite">${icon('link',18)} Invita</button>
+    <section class="panel roomcard"><span class="kick">Codice stanza</span><button class="codebig" data-act="invite" aria-label="Codice stanza ${esc(code)}: tocca per invitare">#${esc(code)}</button><button class="btn sec" data-act="invite">${icon('link',18)} Invita</button>
       <div class="crowd">${ps.map(p=>`<span class="face" title="${esc(p.n)}">${av(p.av,44)}<small>${esc(p.n)}</small></span>`).join('')}</div>
       ${ps.length<2?'<p class="hint">Ci sei solo tu: manda il codice agli amici</p>':''}</section>
     <section class="tcol">${tl}
@@ -1467,11 +1270,12 @@ function vTurn(g,w){
     return `<section class="panel turn" style="--tc:${teamColor(th)}" data-key="st-${g.seed}-${g.cid}"><div class="thead"><span class="disc star big">${icon('star',22)}</span><div><b>${esc(th.n)}</b><span class="duo">ruba un doblone</span></div></div>
       ${can?vs.map(j=>`<div class="vrow">${pawn(g.T[j].k,34)}<b>${esc(g.T[j].n)}</b><div class="cbs">${[100,200,250,500].filter(v=>(g.T[j].t[IX[v]]||0)>0).map(v=>`<button class="cbtn" data-act="steal" data-t="${j}" data-v="${v}" aria-label="Ruba ${v}">${coin(v,42)}</button>`).join('')}</div></div>`).join('')+'<button class="btn ghost sm" data-act="nosteal">Rinuncia</button>':'<p class="hint">Stanno scegliendo…</p>'}</section>`}
   const rk=g.T.map((t,j)=>({t,j})).sort((x,y)=>total(y.t)-total(x.t));
-  return `<section class="panel turn end" data-key="end-${g.seed}"><div class="podium">${rk.slice(0,3).map((o,n)=>`<div class="pod p${n+1}" style="--tc:${teamColor(o.t)}">${n==0?`<span class="crown">${icon('trophy',26)}</span>`:''}<span class="ppawn ch${okK(o.t.k)}"><span class="body">${pawn(o.t.k,n?50:70)}</span></span><b>${esc(o.t.n)}</b><span class="pts">${total(o.t)}</span><span class="block">${n+1}</span></div>`).join('')}</div>${rk.slice(3).map((o,n)=>`<p class="hint">${n+4}° ${esc(o.t.n)} · ${total(o.t)}</p>`).join('')}${w.local||w.host?`<button class="btn prim big" data-act="again">${icon('play',18)} ${w.local?'Nuova partita':'Di nuovo'}</button>`:''}</section>`;
+  return `<section class="panel turn end" data-key="end-${g.seed}"><h2 class="wint">${icon('trophy',30)} Vince la squadra ${esc(rk[0].t.n)}!</h2><div class="podium">${rk.slice(0,3).map((o,n)=>`<div class="pod p${n+1}" style="--tc:${teamColor(o.t)}">${n==0?`<span class="crown">${icon('trophy',26)}</span>`:''}<span class="ppawn ch${okK(o.t.k)}"><span class="body">${pawn(o.t.k,n?50:70)}</span></span><b>${esc(o.t.n)}</b><span class="pts">${total(o.t)}</span><span class="block">${n+1}</span></div>`).join('')}</div>${rk.slice(3).map((o,n)=>`<p class="hint">${n+4}° ${esc(o.t.n)} · ${total(o.t)}</p>`).join('')}<div class="endbtns">${w.local||w.host?`<button class="btn prim big" data-act="again">${icon('play',18)} ${w.local?'Nuova partita':'Di nuovo'}</button>`:''}${w.local?`<button class="btn ghost big" data-act="home">Torna alla home</button>`:''}</div></section>`;
 }
 function vScores(g,w){const cur=curOf(g);
   return `<section class="panel scores">${g.T.map((t,j)=>`<div class="srow${j==cur?' cur':''}${t.f?' done':''}" data-score="${j}" style="--tc:${teamColor(t)}">${pawn(t.k,30)}<div class="sinfo"><b>${esc(t.n)}${!w.local&&w.ti===j?' <i class="voi">voi</i>':''}</b><span class="faces">${t.p.map(p=>av(p.a,20)).join('')}${t.f?icon('flag',14):''}</span></div><span class="stack">${[500,250,200,100].map(v=>(t.t[IX[v]]||0)?pile(v,t.t[IX[v]]):'').join('')}</span><strong>${total(t)}</strong></div>`).join('')}</section>`}
 function vGame(g,w){
+  if(g.ph=='end')return `${vHeader()}<div class="game over">${vTurn(g,w)}</div>`;
   return `${vHeader()}<div class="game"><div class="bcol">${vBoard(g,hiFor(g,w))}</div><aside class="side">${vTurn(g,w)}${vScores(g,w)}<div class="ticker"><span>${esc(g.lg[0]||'')}</span>${(w.local||w.host)&&g.ph!='end'?`<button class="ib sm" data-act="skip" aria-label="Salta il turno">${icon('skip',16)}</button>`:''}</div></aside></div>`;
 }
 /* the card that pops up: only for whoever draws or guesses; everyone else keeps the map */
@@ -1892,7 +1696,7 @@ function view(){
   const hm=help?vHelp():'';
   if(mode=='local'){if(LG){const w=curW();return{scr:'lg',g:LG,w,app:vGame(LG,w),modal:hm||(LG.ph=='card'&&LG.cd?vCard(LG,w):'')}}return{scr:'ls',app:vLocalSetup(),modal:hm||vLPick()}}
   if(mode=='online'&&R){const g=curG();if(g){const w=curW();return{scr:'og',g,w,app:vGame(g,w),modal:hm||(g.ph=='card'&&g.cd?vCard(g,w):'')}}return{scr:'ol',app:vLobby(),modal:hm}}
-  return{scr:'h',app:vHome(),modal:hm||vInstall()};
+  return{scr:'h',app:vHome(),modal:hm||vAvPick()||vInstall()};
 }
 let seenAt=0,lastApp=null,lastModal=null;
 function doRender(){if(mode!='home'&&Date.now()-seenAt>20000){seenAt=Date.now();store.set('vg5-seen',seenAt)}
@@ -1938,6 +1742,7 @@ function tick(){
 }
 
 /* ---------- input ---------- */
+function readNickSoft(){const n=($('#nick')?.value||'').trim().slice(0,14);if(n){ME.n=n;saveMe()}}
 function readNick(){ME.n=($('#nick')?.value||ME.n).trim().slice(0,14);if(!ME.n){toast('Scrivi il tuo nickname');$('#nick')?.focus();return false}saveMe();return true}
 function sure(el,msg){const k=el.dataset.act;if(sure.k===k&&Date.now()-sure.t<3000){sure.k='';return true}sure.k=k;sure.t=Date.now();toast(msg);return false}
 function onAct(el){
@@ -1947,7 +1752,9 @@ function onAct(el){
   case'snd':AU.on=!AU.on;store.set('vg5-snd',AU.on);if(AU.on){ac();sfx('join')}render();break;
   case'help':help=!help;render();break;
   case'helpx':help=false;render();break;
-  case'av':ME.av=okA(+v);saveMe();pushMe();pickFx={kind:'av',sel:'.avgrid .pick.on img'};render();break;
+  case'av':ME.av=okA(+v);saveMe();pushMe();avOpen=false;pickFx={kind:'av',sel:'.bigav img'};render();break;
+  case'avopen':readNickSoft();avOpen=true;render();break;
+  case'avx':avOpen=false;render();break;
   case'create':RESUME=null;if(readNick())joinRoom(rid(6),true);break;
   case'join':RESUME=null;if(readNick())joinRoom($('#code')?.value||'',false);break;
   case'install':if(INST.ev&&!INST.inapp){const ev=INST.ev;INST.ev=null;ev.prompt();ev.userChoice.then(c=>{if(c&&c.outcome=='accepted')INST.done=1;render()}).catch(()=>{})}else{instSheet=true}render();break;
@@ -1997,7 +1804,7 @@ function onAct(el){
 /* the tilted 3D board can hand a tap to the board itself: give it to the nearest highlighted square instead */
 function nearSq(e){const bd=e.target.closest&&e.target.closest('.board');if(!bd)return null;let best=null,bdist=1e9;
   bd.querySelectorAll('.sq.hi').forEach(s=>{const r=(s.querySelector('.tile')||s).getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bdist&&d<Math.max(r.width,r.height)*.8){bdist=d;best=s}});return best}
-document.addEventListener('click',e=>{if(help&&e.target.id=='modal'){help=false;render();return}const el=e.target.closest('[data-act]')||nearSq(e);if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
+document.addEventListener('click',e=>{if((help||avOpen)&&e.target.id=='modal'){help=false;avOpen=false;render();return}const el=e.target.closest('[data-act]')||nearSq(e);if(el&&!el.disabled&&el.getAttribute('aria-disabled')!=='true')onAct(el)});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sq[data-act]');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();onAct(el)}
   if(e.key=='Enter'&&e.target.id=='code')onAct({dataset:{act:'join'}});if(e.key=='Enter'&&e.target.id=='tname')onAct({dataset:{act:'tcreate'}});if(e.key=='Escape'&&(help||lpick||instSheet)){help=false;lpick=null;instSheet=false;render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='tname'){teamDraft=t.value.slice(0,18)}else if(t.id=='code'){codeDraft=t.value.slice(0,7)}else if(t.id=='nick'){ME.n=t.value.slice(0,14);saveMe()}else if(t.dataset.ls!=null){const T=LS.T[+t.dataset.ls];if(t.dataset.f=='n')T.n=t.value;else T.p[+t.dataset.f].n=t.value;saveLocal()}});
@@ -2043,7 +1850,7 @@ function fitBoard(force){const col=document.querySelector('.game .bcol'),st=col&
  for(let k=0;k<3&&st.offsetHeight>H;k++){w=Math.floor(w*H/st.offsetHeight)-2;st.style.setProperty('--fitw',w+'px')}}
 addEventListener('resize',()=>{fitBoard(true)});
 
-addEventListener('keydown',e=>{if(e.key=='Escape'&&help){help=false;render()}});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&(help||avOpen)){help=false;avOpen=false;render()}});
 /* landscape only: where the browser allows it (Android, installed app), hold the screen sideways */
 {const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};lock();
  /* a phone in the browser: the first tap takes the game full screen, hiding the browser and phone bars (Android); iPhone browsers do not allow it, there the installed app hides them */
