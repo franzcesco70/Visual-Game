@@ -1657,7 +1657,11 @@ const fx={
   e.animate([{opacity:0,transform:`translate(-50%,-50%) rotate(${r0}deg) scale(.6)`},{opacity:1,transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.5}px)) rotate(${r0+140}deg) scale(1.2)`,offset:.1},{opacity:1,transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${r0+260}deg)`,offset:.18},{opacity:1,transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${r0+260}deg)`,offset:.8},{opacity:0,transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${r0+260}deg)`}],{duration:3600,fill:'forwards'}).onfinish=()=>e.remove()},
  trail(wk,s){if(!HC)return;const c=HC.pw.cloneNode(true);c.removeAttribute('data-key');c.classList.add('trail');c.style.transform=HC.tf(s/HC.L);HC.bd.appendChild(c);c.animate([{opacity:.32,filter:'blur(1px)'},{opacity:0,filter:'blur(3px)'}],{duration:800,easing:'ease-out',fill:'forwards'}).onfinish=()=>c.remove()}
 };
-const walkDur=(k,n)=>{k=okK(k);return [468*n,560+920*n+820,560*n+810,2120,800*n+720,660*n+520,3050,720*n+1100][k]};
+const walkDur0=(k,n)=>{k=okK(k);return [468*n,560+920*n+820,560*n+810,2120,800*n+720,660*n+520,3050,720*n+1100][k]};
+/* every pawn takes the same time for the same distance: each keeps its own way of moving, played faster or slower to the common pace */
+/* small per-pawn factor so the time spent travelling (not counting each one's arrival) also matches: T-rex, gnome, banana, ghost, robot, duck, rocket, donut */
+const WPACE=[.82,.98,1.11,1.2,.89,.98,1.2,1.14];
+const walkDur=(k,n)=>Math.round((520*n+1150)*WPACE[okK(k)]);
 function hop(m){
   const pw=$(`#app .pwn[data-t="${m.j}"]`),bd=$('#app .board');if(!pw||!bd||RM.matches)return;
   const Gm=geo(),W=bd.clientWidth,H=bd.clientHeight,sc=+pw.dataset.sc||1,k=okK(+pw.dataset.k||0),WK=WALKS[k],d0=m.to>m.from?1:-1,path=[];
@@ -1670,7 +1674,8 @@ function hop(m){
   const prevFace=FACE[m.j]||'scaleX(1)';let face=prevFace;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0];if(Math.abs(dx)>1){face=dx>0?'scaleX(-1)':'scaleX(1)';break}}
   if(WK.noFlip)face='scaleX(1)';FACE[m.j]=face;pw.classList.toggle('flip',face=='scaleX(-1)');
   const sv=pw.querySelector('.stand svg'),bdy=pw.querySelector('.body');if(!sv||!bdy)return;
-  const tok={};pw._hop=tok;const later=(ms,fn)=>setTimeout(()=>{if(pw._hop===tok&&pw.isConnected)fn()},ms);
+  const T=walkDur(k,n);let rate=0;const Q=[];
+  const tok={};pw._hop=tok;const sched=(ms,fn)=>setTimeout(()=>{if(pw._hop===tok&&pw.isConnected)fn()},ms/rate);const later=(ms,fn)=>rate?sched(ms,fn):Q.push([ms,fn]);
   const frac=t=>{const mm=/translateX\((-?[\d.]+)px\)\s*$/.exec(t);return mm?1-(+mm[1])/(-L):1};
   const wk={dataset:(DSTORE[m.j]=DSTORE[m.j]||{rot:0}),cloneNode:()=>pw.cloneNode(true),animate:(kfs,o)=>{/* every move follows the squares: between two keyframes, add one at each corner of the path so nothing cuts across */
     const n=kfs.length,offs=kfs.map((x,i)=>x.offset!=null?x.offset:(n==1?1:i/(n-1))),fr=kfs.map(x=>frac(x.transform)),V=seg.map(s=>s/L),out=[];
@@ -1678,8 +1683,10 @@ function hop(m){
     return pw.animate(out,o)}};
   const c={wk,bd:bdy,sv,n,x0:0,x1:L,dir:face=='scaleX(-1)'?1:-1,dx:-L,face,prevFace,q:s=>[...sv.querySelectorAll(s)],at:f=>f*L,later,
     move:(D,o={})=>pw.animate(P.map((_,i)=>({offset:seg[i]/L,transform:tf(seg[i]/L)})),{duration:D,easing:o.easing||'linear',delay:o.delay||0,fill:'backwards'})};
-  const D=WK.walk(c);
-  watchCoins(pw,path,P,F,W/Gm.cols,k,D);
+  const before=new Set(pw.getAnimations({subtree:true}));
+  const D=WK.walk(c);rate=D/T;Q.forEach(([ms,fn])=>sched(ms,fn));
+  pw.getAnimations({subtree:true}).forEach(an=>{if(!before.has(an))an.playbackRate=rate});
+  watchCoins(pw,path,P,F,W/Gm.cols,k,D/rate);
   later(D,()=>{const t=$(`#app .sq[data-i="${m.to}"] .tile`);if(t)t.animate([{filter:'brightness(1)'},{filter:'brightness(1.6)'},{filter:'brightness(1)'}],{duration:700})});
 }
 /* doubloons on the squares a pawn walks over sink into the tile and come back once it has left */
