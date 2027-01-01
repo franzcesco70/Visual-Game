@@ -651,6 +651,12 @@ html.mod-card .board *,html.mod-card .board *::after{animation-play-state:paused
 .game .stage{will-change:transform}
 .pwn{will-change:transform}
 .bfx.dust{filter:none;background:radial-gradient(closest-side,var(--k-c9b99a99),var(--k-c9b99a00) 90%)}
+/* stars kept: no points, but counted */
+.stc{display:none;align-items:center;gap:1px;font:800 11px/1 var(--font);color:var(--st);font-style:normal;margin-right:2px;flex:none}
+.stc svg{width:11px;height:11px}
+.pst{display:inline-flex;align-items:center;gap:4px;font:700 13px/1 var(--font);color:var(--st)}
+.card.sur{--kc:var(--c5)}
+@media(orientation:landscape) and (max-height:520px){.srow .stc{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -1078,7 +1084,7 @@ function apply(g,a,w){
     nextTurn(g);return true}
   case'steal':{if(g.ph!='steal'||!mine(g.th))return false;
     if(a.ti!=null){const V=g.T[a.ti],ix=IX[a.v];if(!V||a.ti==g.th||ix==null||!((V.t[ix]||0)>0))return false;
-      V.t[ix]--;g.T[g.th].t[ix]=(g.T[g.th].t[ix]||0)+1;g.sp.push(g.T[g.th].pos);log(g,`${g.T[g.th].n} ruba ${a.v} a ${V.n}`)}
+      V.t[ix]--;g.T[g.th].t[ix]=(g.T[g.th].t[ix]||0)+1;g.T[g.th].st=(g.T[g.th].st||0)+1;g.sp.push(g.T[g.th].pos);log(g,`${g.T[g.th].n} ruba ${a.v} a ${V.n}`)}
     else log(g,'Stellina non usata');
     nextTurn(g);return true}
   case'chg':{const ti=ct(g),X=g.T[ti];if(g.ph!='card'||!c||c.s||!c.un||!mine(ti)||Date.now()>c.un||(X.cw||0)>=MAXCHG)return false;
@@ -1306,10 +1312,10 @@ function vTurn(g,w){
     return `<section class="panel turn" style="--tc:${teamColor(th)}" data-key="st-${g.seed}-${g.cid}"><div class="thead"><span class="disc star big">${icon('star',22)}</span><div><b>${esc(th.n)}</b><span class="duo">ruba un doblone</span></div></div>
       ${can?vs.map(j=>`<div class="vrow">${pawn(g.T[j].k,34)}<b>${esc(g.T[j].n)}</b><div class="cbs">${[100,200,250,500].filter(v=>(g.T[j].t[IX[v]]||0)>0).map(v=>`<button class="cbtn" data-act="steal" data-t="${j}" data-v="${v}" aria-label="Ruba ${v}">${coin(v,42)}</button>`).join('')}</div></div>`).join('')+'<button class="btn ghost sm" data-act="nosteal">Rinuncia</button>':'<p class="hint">Stanno scegliendo…</p>'}</section>`}
   const rk=g.T.map((t,j)=>({t,j})).sort((x,y)=>total(y.t)-total(x.t));
-  return `<section class="panel turn end" data-key="end-${g.seed}"><h2 class="wint">${icon('trophy',30)} Vince la squadra ${esc(rk[0].t.n)}!</h2><div class="podium">${rk.slice(0,3).map((o,n)=>`<div class="pod p${n+1}" style="--tc:${teamColor(o.t)}">${n==0?`<span class="crown">${icon('trophy',26)}</span>`:''}<span class="ppawn ch${okK(o.t.k)}"><span class="body">${pawn(o.t.k,n?50:70)}</span></span><b>${esc(o.t.n)}</b><span class="pts">${total(o.t)}</span><span class="block">${n+1}</span></div>`).join('')}</div>${rk.slice(3).map((o,n)=>`<p class="hint">${n+4}° ${esc(o.t.n)} · ${total(o.t)}</p>`).join('')}<div class="endbtns">${w.local||w.host?`<button class="btn prim big" data-act="again">${icon('play',18)} ${w.local?'Nuova partita':'Di nuovo'}</button>`:''}${w.local?`<button class="btn ghost big" data-act="home">Torna alla home</button>`:''}</div></section>`;
+  return `<section class="panel turn end" data-key="end-${g.seed}"><h2 class="wint">${icon('trophy',30)} Vince la squadra ${esc(rk[0].t.n)}!</h2><div class="podium">${rk.slice(0,3).map((o,n)=>`<div class="pod p${n+1}" style="--tc:${teamColor(o.t)}">${n==0?`<span class="crown">${icon('trophy',26)}</span>`:''}<span class="ppawn ch${okK(o.t.k)}"><span class="body">${pawn(o.t.k,n?50:70)}</span></span><b>${esc(o.t.n)}</b><span class="pts">${total(o.t)}</span>${o.t.st?`<span class="pst">${icon('star',13)} ${o.t.st} ${o.t.st==1?'stellina':'stelline'}</span>`:''}<span class="block">${n+1}</span></div>`).join('')}</div>${rk.slice(3).map((o,n)=>`<p class="hint">${n+4}° ${esc(o.t.n)} · ${total(o.t)}</p>`).join('')}<div class="endbtns">${w.local||w.host?`<button class="btn prim big" data-act="again">${icon('play',18)} ${w.local?'Nuova partita':'Di nuovo'}</button>`:''}${w.local?`<button class="btn ghost big" data-act="home">Torna alla home</button>`:''}</div></section>`;
 }
 function vScores(g,w){const cur=curOf(g);
-  return `<section class="panel scores${g.T.length>=4?' many':''}">${g.T.map((t,j)=>`<div class="srow${j==cur?' cur':''}${t.f?' done':''}" data-score="${j}" style="--tc:${teamColor(t)}">${pawn(t.k,30)}<div class="sinfo"><b>${esc(t.n)}${!w.local&&w.ti===j?' <i class="voi">voi</i>':''}</b><span class="faces">${t.p.map(p=>av(p.a,20)).join('')}${t.f?icon('flag',14):''}</span></div><span class="stack">${[500,250,200,100].map(v=>(t.t[IX[v]]||0)?pile(v,t.t[IX[v]]):'').join('')}</span><strong>${total(t)}</strong></div>`).join('')}</section>`}
+  return `<section class="panel scores${g.T.length>=4?' many':''}">${g.T.map((t,j)=>`<div class="srow${j==cur?' cur':''}${t.f?' done':''}" data-score="${j}" style="--tc:${teamColor(t)}">${pawn(t.k,30)}<div class="sinfo"><b>${esc(t.n)}${!w.local&&w.ti===j?' <i class="voi">voi</i>':''}</b><span class="faces">${t.p.map(p=>av(p.a,20)).join('')}${t.f?icon('flag',14):''}</span></div><span class="stack">${[500,250,200,100].map(v=>(t.t[IX[v]]||0)?pile(v,t.t[IX[v]]):'').join('')}${t.st?pile('st',t.st):''}</span>${t.st?`<i class="stc" aria-label="${t.st} stelline">${icon('star',11)}${t.st}</i>`:''}<strong>${total(t)}</strong></div>`).join('')}</section>`}
 function vGame(g,w){
   if(g.ph=='end')return `${vHeader()}<div class="game over">${vTurn(g,w)}</div>`;
   return `${vHeader()}<div class="game"><div class="bcol">${vBoard(g,hiFor(g,w))}</div><aside class="side">${vTurn(g,w)}${vScores(g,w)}<div class="ticker"><span>${esc(g.lg[0]||'')}</span>${(w.local||w.host)&&g.ph!='end'?`<button class="ib sm" data-act="skip" aria-label="Salta il turno">${icon('skip',16)}</button>`:''}</div></aside></div>`;
@@ -1326,7 +1332,8 @@ function vCard(g,w){
     if(!c.un){const canGo=w.local||w.ti===g.tn;
       return `<div class="card sur ann" data-key="${key}">${band}<div class="surhead"><span class="boltbig">${icon('bolt',54)}</span><h2>Sfida per tutti</h2><p>Disegnano <b>tutte le coppie insieme</b>. Chi indovina per primo vince.</p></div>${list}${canGo?`<button class="btn prim big" data-act="sgo">${icon('play',18)} Tutti pronti? Via!</button>`:`<p class="hint">Il via lo dà ${esc(g.T[g.tn].n)}</p>`}</div>`}
     const role=w.local?'draw':roleOf(g,w.ti),ag=`data-go-at="${c.go}" data-until="${c.un}" ${now<c.go||now>c.un?'disabled':''}`,agN=`data-go-at="${c.go}" ${now<c.go?'disabled':''}`;
-    const body=role=='draw'?`<div class="word show static"><b>${esc(c.w)}</b><small>Disegnatori: disegnate tutti insieme</small></div>`+vTimer(c):vTimer(c,true);
+    const shS=shown[cardKey(g,c)]!==false;
+    const body=role=='draw'?`<button class="word${shS?' show':''}" data-act="peek">${shS?`<b>${esc(c.w)}</b><small>${icon('eye',13)} Disegnatori: disegnate tutti insieme · tocca per coprire</small>`:`<span class="seal">${icon(CATI[c.pk],26)}<b>${CAT[c.pk]}</b></span><span>Tocca per girare</span><small>La parola è coperta</small>`}</button>`+vTimer(c):vTimer(c,true);
     const btns=w.local?`<div class="who">${act.map(o=>`<button class="btn tbtn" style="--tc:${teamColor(o.t)}" data-act="win" data-v="${o.j}" ${ag}>${pawn(o.t.k,24)}<span>${esc(o.t.n)}</span></button>`).join('')}</div><button class="btn ghost sm" data-act="none" ${agN}>Nessuno</button>`
       :role=='draw'?`<button class="btn go big" data-act="win" data-v="${w.ti}" ${ag}>${icon('check',20)} Abbiamo indovinato!</button>${w.ti===g.tn?`<button class="btn ghost sm" data-act="none" ${agN}>Nessuno ha indovinato</button>`:''}`:'';
     return `<div class="card sur" data-key="${key}">${band}<div class="cd321" data-pre-go="${c.go}" ${now>=c.go?'hidden':''}><span class="tn321"></span><small>preparate le matite…</small></div><div class="afterg" data-go-at="${c.go}" ${now<c.go?'hidden':''}>${body}${btns}</div></div>`;
@@ -1342,7 +1349,7 @@ const vHelp=()=>`<div class="card help" data-key="help"><div class="cband"><span
   <li>${icon('tap',22)}<span>Chi disegna tocca la casella dove arrivare: 3, 4, 5 o 6 passi</span></li>
   <li class="c3">${icon('obj',22)}<b>3</b><span>Oggetto</span></li><li class="c4">${icon('act',22)}<b>4</b><span>Azione</span></li><li class="c5">${icon('paw',22)}<b>5</b><span>Professione, luogo o animale</span></li><li class="c6">${icon('dice',22)}<b>6</b><span>Random</span></li>
   <li>${icon('pencil',22)}<span>Uno disegna su carta, l'altro indovina in 60 secondi</span></li><li>${coin(200,26)}<span>Indovinato: il doblone è vostro e la casella si consuma</span></li>
-  <li>${icon('cross',22)}<span>Sbagliato: tornate dove eravate</span></li><li>${icon('swap',22)}<span>Ogni coppia può cambiare parola al massimo 2 volte in tutta la partita: il tempo continua a scorrere</span></li><li><span class="disc star">${icon('star',14)}</span><span>Stellina: rubate un doblone a chi volete</span></li>
+  <li>${icon('cross',22)}<span>Sbagliato: tornate dove eravate</span></li><li>${icon('swap',22)}<span>Ogni coppia può cambiare parola al massimo 2 volte in tutta la partita: il tempo continua a scorrere</span></li><li><span class="disc star">${icon('star',14)}</span><span>Stellina: rubate un doblone a chi volete e tenete la stellina, che si conta ma non vale punti</span></li>
   <li>${icon('bolt',22)}<span>Sfida per tutti: disegnano tutti insieme, il primo che indovina si sposta fino a 8 caselle</span></li><li>${icon('flag',22)}<span>Traguardo: sfida Random da 250, poi vi fermate. Vince chi ha più punti</span></li></ul><button class="btn prim big hok" data-act="helpx">${icon('check',20)} Ho capito</button></div>`;
 /* which squares this phone may tap: only whoever is drawing chooses */
 function hiFor(g,w){
@@ -1835,7 +1842,7 @@ function onAct(el){
   case'lstart':LG=newGame(LS.T.slice(0,LS.n).map(t=>({n:t.n.trim()||'Squadra',k:okK(t.k),p:t.p.map((p,j)=>({u:'',n:p.n.trim()||'Giocatore '+(j+1),a:okA(p.a)}))})));saveLocal();render();break;
   case'lquit':if(sure(el,'Tocca ancora per chiudere la partita')){LG=null;saveLocal();render()}break;
   case'peek':{const c=g&&g.cd;if(!c||el.dataset.busy)return;const k=cardKey(g,c);
-    const swap=()=>{el.getAnimations().forEach(x=>x.cancel());delete el.dataset.busy;shown[k]=!shown[k];if(shown[k]){sfx('reveal');if(!c.un&&!c.s)act({t:'rev'})}render();
+    const swap=()=>{el.getAnimations().forEach(x=>x.cancel());delete el.dataset.busy;shown[k]=c.s?shown[k]===false:!shown[k];if(shown[k]){sfx('reveal');if(!c.un&&!c.s)act({t:'rev'})}render();
       const nw=document.querySelector('#modal .word');if(nw&&!RM.matches)nw.animate([{transform:'perspective(900px) rotateY(-90deg) scale(1.04)'},{transform:'perspective(900px) rotateY(8deg) scale(1.02)',offset:.7},{transform:'perspective(900px) rotateY(0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'})};
     if(RM.matches){swap();break}
     el.dataset.busy=1;el.animate([{transform:'perspective(900px) rotateY(0)'},{transform:'perspective(900px) rotateY(90deg) scale(1.04)'}],{duration:170,easing:'ease-in',fill:'forwards'}).onfinish=swap;break}
