@@ -32,5 +32,12 @@
   "display_override": [
     "fullscreen",
     "standalone"
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred"
 }

@@ -657,6 +657,12 @@ html.mod-card .board *,html.mod-card .board *::after{animation-play-state:paused
 .pst{display:inline-flex;align-items:center;gap:4px;font:700 13px/1 var(--font);color:var(--st)}
 .card.sur{--kc:var(--c5)}
 @media(orientation:landscape) and (max-height:520px){.srow .stc{display:inline-flex}}
+/* paste an invite into the code field */
+.joinrow{grid-template-columns:auto minmax(0,1fr) auto}
+.home .btn.paste{min-height:0;padding:6px 14px;font-size:18px}
+/* a tapped square answers at once while the host confirms */
+.board.busy .sq.hi:not(.picked){opacity:.45}
+.sq.picked .tile{filter:brightness(1.5)}
 </style>
 </head>
 <body>
@@ -1040,6 +1046,7 @@ const total=t=>t.t[0]*100+t.t[1]*200+t.t[2]*500+(t.t[3]||0)*250;
 const log=(g,m)=>{g.lg=[String(m).slice(0,90),...g.lg].slice(0,3)};
 const victims=(g,ti)=>g.T.map((_,j)=>j).filter(j=>j!=ti&&total(g.T[j])>0);
 const MAXCHG=2;
+let CLKOFF=0;const NOW=()=>Date.now()+CLKOFF;   /* the room host's clock, as seen from this phone */
 const ct=g=>g.cd&&g.cd.tm!=null?g.cd.tm:g.tn;
 function newGame(teams){return{v:Date.now(),seed:Math.floor(Math.random()*1e9),c:[0,0,0,0],ph:'move',tn:0,T:teams.map(t=>({n:t.n,k:t.k,p:t.p,pos:0,t:[0,0,0,0],d:0,f:0})),sp:[],cd:null,fr:-1,th:-1,sw:0,cid:0,lg:['Si parte! Tocca a '+teams[0].n],ak:{}}}
 function nextTurn(g){
@@ -1064,15 +1071,15 @@ function apply(g,a,w){
     g.cd={id:++g.cid,k:a.k,pk,s:s?1:0,fin:fin?1:0,w:drawWord(g,pk),un:0,go:0,from};g.ph='card';g.sw=s?1:0;
     log(g,fin?`${T.n} al traguardo: sfida Random da 250!`:s?`${T.n} pesca una Sfida per tutti!`:`${T.n} avanza di ${a.k}`);return true}
   case'rev':{if(g.ph!='card'||!c||c.un)return false;
-    if(c.s){if(!mine(g.tn))return false;c.go=Date.now()+GO_DELAY;c.un=c.go+TIME}else c.un=Date.now()+TIME;return true}
-  case'res':{if(g.ph!='card'||!c||c.s||!c.un||!mine(ct(g)))return false;if(a.ok&&Date.now()>c.un+LATE)return false;
+    if(c.s){if(!mine(g.tn))return false;c.go=NOW()+GO_DELAY;c.un=c.go+TIME}else c.un=NOW()+TIME;return true}
+  case'res':{if(g.ph!='card'||!c||c.s||!c.un||!mine(ct(g)))return false;if(a.ok&&NOW()>c.un+LATE)return false;
     if(c.fin){const F=g.T[ct(g)];F.f=1;if(a.ok){F.t[3]=(F.t[3]||0)+1;log(g,`${F.n} incassa 250 al traguardo!`)}else log(g,`${F.n} supera il traguardo senza incassare`);nextTurn(g);return true}
     if(a.ok){const r=award(g,g.tn,T.pos);
       if(r=='bonus'){log(g,`${T.n} prende la stellina!`);g.th=g.tn;g.ph='steal';g.cd=null;return true}
       log(g,r=='pts'?`${T.n} indovina «${c.w}»: +${board[T.pos].v}`:`${T.n} indovina «${c.w}»`)}
     else{log(g,`${T.n} non indovina «${c.w}» e torna indietro`);back(g)}
     nextTurn(g);return true}
-  case'win':{if(g.ph!='card'||!c||!c.s||!c.un||!g.T[a.ti]||g.T[a.ti].f||!mine(a.ti)||Date.now()>c.un+LATE)return false;
+  case'win':{if(g.ph!='card'||!c||!c.s||!c.un||!g.T[a.ti]||g.T[a.ti].f||!mine(a.ti)||NOW()>c.un+LATE)return false;
     log(g,`${g.T[a.ti].n} vince la sfida: «${c.w}»`);g.fr=a.ti;g.ph='free';g.cd=null;return true}
   case'none':{if(g.ph!='card'||!c||!c.s||!c.un||!mine(g.tn))return false;log(g,`Nessuno indovina «${c.w}»`);nextTurn(g);return true}
   case'free':{if(g.ph!='free'||!mine(g.fr)||!Number.isInteger(a.m)||!a.m||Math.abs(a.m)>8)return false;
@@ -1087,7 +1094,7 @@ function apply(g,a,w){
       V.t[ix]--;g.T[g.th].t[ix]=(g.T[g.th].t[ix]||0)+1;g.T[g.th].st=(g.T[g.th].st||0)+1;g.sp.push(g.T[g.th].pos);log(g,`${g.T[g.th].n} ruba ${a.v} a ${V.n}`)}
     else log(g,'Stellina non usata');
     nextTurn(g);return true}
-  case'chg':{const ti=ct(g),X=g.T[ti];if(g.ph!='card'||!c||c.s||!c.un||!mine(ti)||Date.now()>c.un||(X.cw||0)>=MAXCHG)return false;
+  case'chg':{const ti=ct(g),X=g.T[ti];if(g.ph!='card'||!c||c.s||!c.un||!mine(ti)||NOW()>c.un||(X.cw||0)>=MAXCHG)return false;
     const old=c.w;let nw=drawWord(g,c.pk);if(nw===old)nw=drawWord(g,c.pk);c.w=nw;c.ch=(c.ch||0)+1;X.cw=(X.cw||0)+1;log(g,`${X.n} cambia parola (${MAXCHG-X.cw} rimasti)`);return true}
   case'skip':{if(!(w.host||w.local)||g.ph=='end')return false;if(g.ph=='card')back(g);log(g,'Turno saltato');nextTurn(g);return true}
   }
@@ -1103,7 +1110,7 @@ let mode=store.get('vg5-mode','home');
 const SAMPLE=[['Razzi',6,'Anna',0,'Luca',5],['Dinosauri',0,'Marta',4,'Paolo',9],['Ciambelle',7,'Giulia',2,'Sara',1],['Paperelle',5,'Marco',8,'Elena',3],['Folletti',1,'Chiara',10,'Davide',6],['Fantasmi',3,'Ilaria',11,'Franco',7]];
 let LS=store.get('vg7-ls',null)||{n:3,T:SAMPLE.map(x=>({n:x[0],k:x[1],p:[{n:x[2],a:x[3]},{n:x[4],a:x[5]}]}))};
 let LG=store.get('vg5-lg',null);
-let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,avOpen=false,lpick=null,RESUME=null,instSheet=false;
+let teamDraft='',codeDraft='',pickFx=null,api,R=null,code=store.get('vg5-code',''),G=null,myG=null,amHost=false,noHostSince=0,toastT=0,joinBusy=false,newK=-1,help=false,avOpen=false,PRED=null,AUTOJOIN=null,lpick=null,RESUME=null,instSheet=false;
 /* install: Android and desktop Chrome hand us a prompt to fire from our button; iPhone only allows Share, Add to Home Screen */
 const INST={ev:null,done:0,ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),android:/android/i.test(navigator.userAgent),inapp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok|Snapchat/i.test(navigator.userAgent)};
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1120,16 +1127,16 @@ const MQ=(()=>{const q=new URLSearchParams(location.search).get('mq');return q?[
 const TOP=c=>'visualgame/v1/'+c.toLowerCase()+'/p/';
 const NET={join(c){return new Promise((res,rej)=>{
   const base=TOP(c);let cli=null,mine={},map={},fns=[],dead=false,firstDone=false,nt=0,pt=0,bi=0;
-  const notify=()=>{clearTimeout(nt);nt=setTimeout(()=>fns.forEach(f=>{try{f({})}catch(e){}}),20)};
+  const notify=()=>{if(nt)return;nt=setTimeout(()=>{nt=0;fns.forEach(f=>{try{f({})}catch(e){}})},0)};
   const payload=()=>JSON.stringify({p:mine,t:Date.now()});
-  const pubMine=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(cli&&cli.connected)cli.publish(base+UID,payload(),{retain:true,qos:1})},30)};
+  const pubMine=()=>{if(pt)return;pt=setTimeout(()=>{pt=0;if(cli&&cli.connected)cli.publish(base+UID,payload(),{retain:true,qos:1})},0)};const SK={};
   const R={
     peers:()=>{const now=Date.now(),out=[];for(const u in map){const x=map[u];if(u!==UID&&now-x.seen>35000)continue;out.push({peer:u,presence:x.p||{},isMe:u===UID,sameTab:u===UID})}
       if(!map[UID])out.push({peer:UID,presence:mine,isMe:true,sameTab:true});return out},
     presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}map[UID]={p:{...mine},seen:Date.now()};pubMine();notify()},
     onPeers:fn=>{fns.push(fn);setTimeout(()=>fn({}),0);return()=>{fns=fns.filter(f=>f!==fn)}},
     leave:async()=>{dead=true;clearInterval(hb);try{cli&&cli.publish(base+UID,'',{retain:true,qos:1},()=>cli.end(true))}catch(e){}},
-    isHost:()=>false,connected:()=>!!(cli&&cli.connected),
+    isHost:()=>false,skew:u=>{const a=SK[u];if(!a)return null;const now=Date.now();const r=a.filter(x=>now-x[0]<60000);return r.length?Math.max(...r.map(x=>x[1])):null},connected:()=>!!(cli&&cli.connected),
     wake:()=>{if(!dead&&cli&&!cli.connected)try{cli.reconnect()}catch(e){}}
   };
   const hb=setInterval(()=>{if(dead)return;if(cli&&cli.connected)cli.publish(base+UID,payload(),{retain:true,qos:1});notify()},10000);
@@ -1143,8 +1150,12 @@ const NET={join(c){return new Promise((res,rej)=>{
     me.on('connect',()=>{ok=true;clearTimeout(giveUp);me.subscribe(base+'+',{qos:1});me.publish(base+UID,payload(),{retain:true,qos:1});done(true);notify()});
     me.on('message',(topic,buf)=>{const u=topic.slice(base.length);if(!u)return;const s=buf.toString();
       if(!s){delete map[u];notify();return}
-      try{const o=JSON.parse(s);if(!o||typeof o!='object')return;const t=typeof o.t=='number'?Math.min(o.t,Date.now()):Date.now();
-        if(u===UID&&map[u]&&map[u].seen>t)return;map[u]={p:o.p&&typeof o.p=='object'?o.p:{},seen:u===UID?Date.now():t};notify()}catch(e){}});
+      try{const o=JSON.parse(s);if(!o||typeof o!='object')return;const now=Date.now(),t=typeof o.t=='number'?o.t:now;
+        if(u===UID&&map[u]&&map[u].seen>Math.min(t,now))return;
+        /* each phone's clock can be off by seconds: note how far this peer's clock is from ours (the largest recent gap is the best guess) */
+        if(u!==UID&&typeof o.t=='number'){const a=SK[u]=SK[u]||[];a.push([now,o.t-now]);if(a.length>24)a.shift()}
+        /* alive is judged by our own clock; only a message many minutes old counts as stale */
+        map[u]={p:o.p&&typeof o.p=='object'?o.p:{},seen:u===UID||Math.abs(now-t)<600000?now:now-600000};notify()}catch(e){}});
     me.on('close',()=>notify());
     me.on('error',()=>{});
   }
@@ -1170,8 +1181,11 @@ function sync(){
   for(const p of ps){if(validG(p.g)&&(!best||p.g.v>best.g.v||(p.g.v==best.g.v&&p.u<best.u)))best={g:p.g,u:p.u}}
   if(best){
     noHostSince=0;
-    if(best.u==UID){amHost=true;if(!myG||myG.v<best.g.v)myG=structuredClone(best.g)}
-    else{if(myG){myG=null;R.presence({g:null}).catch(()=>{})}amHost=false;G=best.g;store.set('vg5-g-'+code,G)}
+    if(best.u==UID){amHost=true;CLKOFF=0;if(!myG||myG.v<best.g.v)myG=structuredClone(best.g)}
+    else{if(myG){myG=null;R.presence({g:null}).catch(()=>{})}amHost=false;const sk=R.skew&&R.skew(best.u);if(sk!=null)CLKOFF=sk;
+      /* keep showing our own predicted result until the host's answer arrives */
+      if(PRED&&best.g.v<=PRED.base&&Date.now()-PRED.t<5000)G=PRED.g;else{PRED=null;G=best.g}
+      store.set('vg5-g-'+code,best.g)}
   }else if(!myG){amHost=false;const c=store.get('vg5-g-'+code,null);if(c&&c.ph&&c.ph!='lobby'&&ps.length){if(!noHostSince)noHostSince=Date.now();G=c}}
   if(amHost&&myG){
     let ch=false;
@@ -1205,6 +1219,9 @@ function act(a){
   if(mode=='local'){if(LG&&apply(LG,a,{local:true}))saveLocal();render();return}
   if(!R||!G)return;
   if(amHost&&myG){if(apply(myG,a,{ti:who(myG,UID).ti,host:true,local:false})){myG.v++;pub()}G=myG;render();return}
+  /* show the result on this phone at once for actions whose outcome is certain; the host's answer then confirms or corrects it */
+  if(['res','none','win','steal','chg','rev','free'].includes(a.t)){const pg=structuredClone(G);if(apply(pg,a,who(G,UID))){PRED={base:G.v,g:pg,t:Date.now()};G=pg;render()}}
+  else if(a.t=='go'){const el=document.querySelector(`.sq.hi[data-v="${a.k}"]`);if(el){el.classList.add('picked');el.closest('.board')?.classList.add('busy')}}
   R.presence({a:{...a,s:Date.now()}}).catch(()=>toast('Azione non inviata, riprova'));
 }
 
@@ -1247,7 +1264,7 @@ function vBoard(g,hi){
     return `<div class="pwn ch${okK(t.k)}${j===cur?' cur':''}${FACE[j]=='scaleX(-1)'?' flip':''}" data-key="p${j}" data-t="${j}" data-k="${okK(t.k)}" data-sc="${sc}" style="left:${x}%;top:${y}%;--sc:${sc};--tc:${teamColor(t)}"><i class="shd"></i><div class="stand"><div class="body">${pawn(t.k,60)}</div></div></div>`}).join(''):'';
   return `<section class="stage" style="--cols:${Gm.cols};--rows:${Gm.rows}"><div class="board" style="--cols:${Gm.cols};--rows:${Gm.rows}" aria-label="Carosello"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>${cells}${pl}</div></section>`;
 }
-Object.assign(IC,{swap:'<path d="M5 9h12.5m0 0l-3.5-3.5M17.5 9l-3.5 3.5M19 15H6.5m0 0l3.5-3.5M6.5 15l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',dl:'<path d="M12 3.5v11m0 0l-4.5-4.5M12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',share:'<path d="M12 14.5V3.5m0 0L8 7.5M12 3.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',dots:'<circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/>',addsq:'<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'});
+Object.assign(IC,{paste:'<rect x="6" y="4.5" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 4.5V3.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 11h5M9.5 14.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',swap:'<path d="M5 9h12.5m0 0l-3.5-3.5M17.5 9l-3.5 3.5M19 15H6.5m0 0l3.5-3.5M6.5 15l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',dl:'<path d="M12 3.5v11m0 0l-4.5-4.5M12 14.5l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',share:'<path d="M12 14.5V3.5m0 0L8 7.5M12 3.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',dots:'<circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/>',addsq:'<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'});
 function vInstall(){if(!instSheet)return'';
   const step=(ic,t)=>`<li><span class="sico">${icon(ic,20)}</span><span>${t}</span></li>`;
   const steps=INST.inapp?[step('link','Questo link si è aperto dentro un\'altra app, che non permette di installare.'),step('dots','Tocca il menu dell\'app e scegli «Apri nel browser» (Safari su iPhone, Chrome su Android).'),step('dl','Lì tocca di nuovo «Installa l\'app».')]
@@ -1264,7 +1281,7 @@ function vHome(){
     <h1 class="vgtitle"><span class="lt">VISUAL<br><b>GAME</b></span><small>Disegna. Indovina. Ruba i dobloni.</small></h1><div class="cast" aria-hidden="true"><div class="arc">${['500','100','200','st','100','500','200','100','st','200','500','100'].map(c=>`<span class="bc"><span class="cnf">${coinThick(c)}</span><i class="spk"></i><i class="spk s2"></i><i class="spk s3"></i></span>`).join('')}</div></div>
     <div class="merow"><button class="bigav" data-act="avopen" aria-label="Cambia il tuo ritratto">${av(ME.av,84)}<i class="edit">${icon('pencil',14)}</i></button><input class="in" id="nick" maxlength="14" placeholder="Il tuo nickname" value="${esc(ME.n)}" autocomplete="nickname" aria-label="Il tuo nickname"></div>
     <button class="btn prim big" data-act="create" ${dis}>${icon('plus',20)} Crea stanza</button>
-    <div class="joinrow"><input class="in code" id="code" maxlength="7" placeholder="#CODICE" value="${codeDraft?esc(codeDraft):code?'#'+esc(code):''}" aria-label="Codice della stanza" autocapitalize="characters" autocomplete="off"><button class="btn sec" data-act="join" ${dis}>Entra</button></div>
+    <div class="joinrow"><button class="btn ghost paste" data-act="paste" aria-label="Incolla il codice dell'invito">${icon('paste',18)} Incolla</button><input class="in code" id="code" maxlength="7" placeholder="#CODICE" value="${codeDraft?esc(codeDraft):code?'#'+esc(code):''}" aria-label="Codice della stanza" autocapitalize="characters" autocomplete="off"><button class="btn sec" data-act="join" ${dis}>Entra</button></div>
     ${st}${!standalone()&&(INST.inapp||(INST.ios&&!document.documentElement.requestFullscreen))?`<button class="fsnote" data-act="install">${icon('dl',16)}<span>${INST.inapp?'Per giocare a schermo intero apri il link nel browser':'Su iPhone le barre spariscono solo dall\'app: tocca qui per installarla'}</span></button>`:''}<div class="${standalone()||INST.done?'one':'duo2'}"><button class="btn ghost" data-act="local">${icon('phone',18)} Gioca da un solo telefono</button>${standalone()||INST.done?'':`<button class="btn ghost" data-act="install">${icon('dl',18)} Installa</button>`}</div></section></div>`;
 }
 function vLobby(){
@@ -1296,7 +1313,7 @@ const vTimer=(c,big)=>`<div class="timer${big?' big':''}" data-live data-un="${c
 const duo=t=>`<span class="duo">${icon('pencil',13)}${av(t.p[t.d].a,22)}<span>${esc(t.p[t.d].n)}</span><i></i>${icon('ask',13)}${av(t.p[1-t.d].a,22)}<span>${esc(t.p[1-t.d].n)}</span></span>`;
 const thead=t=>`<div class="thead">${pawn(t.k,40)}<div><b>${esc(t.n)}</b>${duo(t)}</div></div>`;
 function vTurn(g,w){
-  const mine=ti=>w.local||w.ti===ti,now=Date.now(),hi=hiFor(g,w);
+  const mine=ti=>w.local||w.ti===ti,now=NOW(),hi=hiFor(g,w);
   if(g.ph=='move'){const T=g.T[g.tn],dr=T.p[T.d];
     return `<section class="panel turn" style="--tc:${teamColor(T)}" data-key="mv-${g.seed}-${g.cid}-${g.tn}">${thead(T)}
       <div class="pickhint${hi?' me':''}">${icon('tap',20)}<span>${hi?'Tocca la casella dove vuoi arrivare':`${esc(dr.n)} sceglie la casella`}</span></div>
@@ -1322,7 +1339,7 @@ function vGame(g,w){
 }
 /* the card that pops up: only for whoever draws or guesses; everyone else keeps the map */
 function vCard(g,w){
-  const c=g.cd,T=g.T[ct(g)],b=c.fin?{t:'end'}:sq(g,T.pos),now=Date.now(),key=`c-${g.seed}-${c.id}`,sh=!!shown[cardKey(g,c)];
+  const c=g.cd,T=g.T[ct(g)],b=c.fin?{t:'end'}:sq(g,T.pos),now=NOW(),key=`c-${g.seed}-${c.id}`,sh=!!shown[cardKey(g,c)];
   const word=hint=>`<button class="word${sh?' show':''}" data-act="peek">${sh?`<b>${esc(c.w)}</b><small>${icon('eye',13)} tocca per girarla</small>`:`<span class="seal">${icon(CATI[c.pk],26)}<b>${CAT[c.pk]}</b></span><span>Tocca per girare</span><small>${hint}</small>`}</button>`;
   if(c.s){
     const act=g.T.map((t,j)=>({t,j})).filter(o=>!o.t.f);
@@ -1777,7 +1794,7 @@ function doRender(){if(mode!='home'&&Date.now()-seenAt>20000){seenAt=Date.now();
 /* ---------- timers and countdown: updated in place, 5 times a second ---------- */
 let tickMem={};
 function tick(){
-  const now=Date.now();
+  const now=NOW();
   document.querySelectorAll('.timer[data-live]').forEach(el=>{
     const un=+el.dataset.un||0,go=+el.dataset.go||0,n=el.querySelector('.tn'),b=el.querySelector('.tb i'),tw=el.querySelector('.tw');if(!n)return;
     let txt,fr,cls='';
@@ -1831,8 +1848,9 @@ function onAct(el){
     for(const p of peersU())if(p.a&&typeof p.a.s=='number')g2.ak[p.u]=p.a.s;
     myG=g2;amHost=true;pub();sync();break}
   case'leave':if(sure(el,'Tocca ancora per uscire dalla stanza'))leaveRoom();break;
+  case'paste':(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(x=>{const s=String(x||'').toUpperCase(),m=s.match(/#([A-Z0-9]{6})(?![A-Z0-9])/)||s.match(/\b([A-Z0-9]{6})\b/);if(!m){toast('Negli appunti non c\'è un codice stanza');return}codeDraft='#'+m[1];const i=$('#code');if(i)i.value=codeDraft;if(readNick())joinRoom(m[1],false)},()=>toast('Tieni premuto il campo del codice e scegli Incolla'));break;
   case'invite':{const u=location.origin+location.pathname+'#'+code;
-    if(navigator.share)navigator.share({title:'Visual Game',text:'Entra nella mia stanza di Visual Game: #'+code,url:u}).catch(()=>{});
+    if(navigator.share)navigator.share({title:'Visual Game',text:'Entra nella mia stanza di Visual Game: #'+code+' (se hai l\'app, copia questo messaggio e nell\'app tocca «Incolla»)',url:u}).catch(()=>{});
     else (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiato!'),()=>toast(u));break}
   case'ln':LS.n=+v;saveLocal();render();break;
   case'lk':lpick={k:'pw',i:+v};render();break;
@@ -1875,14 +1893,16 @@ setInterval(tick,200);setInterval(spinCoins,500);
 window.vgDebug=()=>({conn:R&&R.connected(),peers:peersU().map(p=>[p.u,!!p.g&&p.g.v]),amHost,hasMyG:!!myG,noHostSince,ph:G&&G.ph});
 ME.h=store.get('vg5-h',0);
 /* opening the link always starts at the home screen; a recent game is offered, never forced */
-{const hc=cleanCode(location.hash),fresh=Date.now()-store.get('vg5-seen',0)<3*3600e3;
+{const hc=cleanCode(location.hash),age=Date.now()-store.get('vg5-seen',0),fresh=age<3*3600e3;
  if(hc.length==6){code=hc;RESUME=null}
+ else if(age<10*60e3&&mode=='online'&&code&&ME.n)AUTOJOIN=code;   /* the phone slept or the app was closed a moment: straight back into the room */
  else if(fresh&&mode=='online'&&code)RESUME={k:'online',code};
  else if(fresh&&mode=='local'&&LG&&LG.ph!='end')RESUME={k:'local'};
  mode='home';store.set('vg5-mode',mode)}
 render();
 api=window.mqtt?NET:null;
 render();
+if(AUTOJOIN&&api){const c=AUTOJOIN;AUTOJOIN=null;joinRoom(c,!!ME.h)}
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 
 /* home: the doubloons ride an arch; every fifth one that reaches the top hops, spins and sparkles */
@@ -1922,6 +1942,10 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&(help||avOpen)){help=false;av
 if(/[?&]fps\b/.test(location.search)){const m=document.createElement('div');m.style.cssText='position:fixed;left:6px;bottom:6px;z-index:200;font:700 12px/1.3 system-ui,sans-serif;background:#000c;color:#fff;padding:5px 8px;border-radius:8px;pointer-events:none;white-space:pre';document.body.appendChild(m);
  let last=performance.now(),n=0,acc=0,jank=0,big=0,worst=0;const f=t=>{const d=t-last;last=t;if(!document.hidden&&d<1000){n++;acc+=d;if(d>34)jank++;if(d>100)big++;if(d>worst)worst=d}requestAnimationFrame(f)};requestAnimationFrame(f);
  setInterval(()=>{const fps=n?Math.round(1000*n/acc):0;m.textContent=`${fps} fps · scatti ${jank} · forti ${big} · peggiore ${Math.round(worst)} ms`;n=0;acc=0;worst=0},1000)}
+
+/* the screen stays on while the game is open */
+{let WL=null;const keep=async()=>{try{if(!WL&&'wakeLock' in navigator&&document.visibilityState=='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}};
+ keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')keep()});document.addEventListener('pointerdown',keep,{passive:true})}
 
 }
 </script>
